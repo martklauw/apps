@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Camperroute 2027</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b4fa0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1524);--card:light-dark(#f3f6fb,#14213a);--ink:light-dark(#0f1a2c,#eef3fb);--mute:light-dark(#54627a,#9fb0c9);
+--co:light-dark(#1b4fa0,#7fb0ff);--cobg:light-dark(#1b4fa0,#163a78);--acc:#ff5a36;--line:light-dark(#dbe3ef,#263656);
+--sea:light-dark(#cfe2f4,#0a2a52);--land:light-dark(#fbf8f1,#2a3446);--bd:light-dark(#b9c2cc,#4a5872)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0)}
+.topbar{display:flex;align-items:center;gap:8px;min-height:44px;padding:env(safe-area-inset-top,0) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));font-size:14px;font-weight:600;background:var(--cobg);color:#fff}
+.topbar .sp{flex:1}.topbar #who{font-weight:400;color:#c8d8f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar button{min-height:34px;padding:0 10px;font-size:14px;background:rgba(255,255,255,.15);color:#fff}
+#login{min-height:calc(100vh - 44px);display:grid;place-items:center;background:var(--cobg);color:#fff;text-align:center;padding:24px}
+#login p{color:#d9e5fb;max-width:34em}
+.leden{list-style:none;margin:0;padding:0}.leden li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.leden li span{flex:1}
+h1,h2,h3{line-height:1.08;margin:0}
+h1{font-size:clamp(30px,7vw,46px);font-weight:700}
+h2{font-size:22px;font-weight:600;margin-top:28px}
+h3{font-size:18px;font-weight:600}
+a{color:var(--co)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:0;padding:0 16px;background:var(--card);cursor:pointer;font-weight:500}
+button.p{background:var(--acc);color:#fff}
+button.c{background:var(--cobg);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px))}
+.mapbox{position:relative;background:var(--sea);height:min(48vh,440px);min-height:260px}
+.mapbox svg{display:block;width:100%;height:100%;touch-action:manipulation}
+.hero{background:var(--cobg);color:#fff;padding:18px 0 22px}
+.hero .wrap{padding-bottom:0}
+.hero p{margin:6px 0 0;color:#d9e5fb}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px}
+.facts b{display:block;font-size:26px;line-height:1.1}
+.facts span{font-size:13px;color:#c8d8f6}
+.startrow{display:flex;gap:10px;align-items:end;margin-top:14px;flex-wrap:wrap}
+.startrow div{flex:1 1 180px}
+.startrow label{color:#c8d8f6}
+.startrow input{background:#fff;color:#0f1a2c;border:0}
+ol.stops{list-style:none;margin:18px 0 0;padding:0}
+.stop{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:start;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:14px 14px 14px 12px;min-height:auto}
+.num{width:38px;height:38px;border-radius:50%;background:var(--cobg);color:#fff;display:grid;place-items:center;font-weight:700}
+.stop .dt{font-size:14px;color:var(--mute)}
+.stop .nm{font-size:19px;font-weight:600;line-height:1.2;margin:1px 0}
+.stop .ar{font-size:14px;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.b3{border-color:#1f9d55;color:light-dark(#137a3f,#6fdc9c)}
+.chip.b1{border-color:var(--acc);color:light-dark(#c2381a,#ff8f73)}
+.drive{font-size:13px;color:var(--mute);padding:6px 0 6px 30px;display:flex;align-items:center;gap:8px}
+.drive::before{content:"";width:2px;height:22px;background:var(--line);margin-right:8px}
+.drive.long{color:light-dark(#c2381a,#ff8f73)}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px max(12px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .t{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{padding:0 12px}
+.dhead{padding-top:18px}
+.dhead .ar{color:var(--mute);margin-top:4px}
+.nights{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nights b{font-size:20px;min-width:2ch;text-align:center}
+.nights button{width:44px;padding:0;font-size:22px}
+.note{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:14px}
+.note strong{display:block;font-size:14px;color:var(--co)}
+.list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.item{background:var(--card);border-radius:14px;padding:12px 14px;scroll-margin-top:70px}
+.item.hl{outline:3px solid var(--acc)}
+.item .top{display:flex;gap:10px;align-items:flex-start}
+.item .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--co)}
+.item .k.cmp{background:var(--acc);border-radius:7px}
+.item .nm{font-weight:600;line-height:1.25}
+.item p{margin:4px 0 0;font-size:15px}
+.item .km{font-size:13px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:500;color:var(--ink)}
+.acts button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.chk .score{font-size:24px;font-weight:700;color:var(--co)}
+.chk dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;margin:8px 0 0}
+.chk dt{color:var(--mute);font-size:14px}
+.chk dd{margin:0}
+.chk .src{font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.warn{color:light-dark(#c2381a,#ff8f73)}
+.small{font-size:13px;color:var(--mute)}
+form.box,.box{background:var(--card);border-radius:16px;padding:14px;margin-top:12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:6px;margin-top:4px}
+.seg label{margin:0;flex:1}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:grid;place-items:center;min-height:44px;border-radius:10px;border:1px solid var(--line);color:var(--ink);font-size:15px;cursor:pointer}
+.seg input:checked+span{background:var(--cobg);color:#fff;border-color:var(--cobg)}
+.seg input:focus-visible+span{outline:3px solid var(--acc)}
+.sug{background:var(--card);border-radius:16px;padding:14px;border-left:0}
+.sug .nm{font-size:18px;font-weight:600}
+.status{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.2em}
+.empty{padding:28px 0;color:var(--mute)}
+.dz{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.legend span{font-size:12px;background:var(--bg);border-radius:99px;padding:3px 9px;opacity:.92}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="topbar"><span>Camperroute 2027</span><span class="sp"></span><span id="who"></span><button id="logout" hidden>Uitloggen</button></header>
+
+<div id="login">
+  <div>
+    <h1>Camperroute 2027</h1>
+    <p id="login-msg">Log in met je Google-account om de route te bekijken en aan te passen.</p>
+    <button class="p" id="loginbtn">Inloggen met Google</button>
+  </div>
+</div>
+
+<div id="ov" hidden>
+  <div class="mapbox"><svg id="ovmap" role="img" aria-label="Kaart van de route"></svg></div>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Van de Costa Brava tot Baskenland</h1>
+      <p>Via de oostkust naar het zuiden, en via Portugal en de koele noordkust weer omhoog. Half juli steek je de grens over naar Frankrijk.</p>
+      <div class="facts" id="facts"></div>
+      <div class="startrow">
+        <div><label for="startdate">Vertrek uit Nederland</label><input type="date" id="startdate"></div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="status" id="ovstatus">Route laden…</div>
+    <div class="acts" id="seedrow" hidden><button class="p" id="seedbtn">Startroute laden (20 stops)</button></div>
+    <ol class="stops" id="stops"></ol>
+    <h2>Eigen stop toevoegen</h2>
+    <form class="box" id="nsform">
+      <label for="ns-name">Naam van de plek</label>
+      <input id="ns-name" required placeholder="bijv. Ribadeo">
+      <label for="ns-loc">Locatie: plaatsnaam, of plak een Google Maps-link</label>
+      <input id="ns-loc" placeholder="bijv. Ribadeo, Galicië">
+      <div class="row2">
+        <div><label for="ns-after">Na stop</label><select id="ns-after"></select></div>
+        <div><label for="ns-nights">Nachten</label><input id="ns-nights" type="number" min="1" max="30" value="3" inputmode="numeric"></div>
+      </div>
+      <label for="ns-note">Waarom hier? (optioneel)</label>
+      <input id="ns-note">
+      <div class="acts"><button class="p" type="submit" id="ns-go">Stop toevoegen</button></div>
+      <div class="status" id="ns-status"></div>
+    </form>
+    <h2>Reisgenoten</h2>
+    <div class="box">
+      <p class="small" style="margin-top:0">Wie hier staat, kan met zijn of haar Google-account de route bekijken en aanpassen. Alleen de eigenaar kan reisgenoten toevoegen of verwijderen.</p>
+      <ul class="leden" id="leden"></ul>
+      <form id="lidform"><label for="lid-email">E-mailadres (Google-account)</label><input id="lid-email" type="email" required autocomplete="off"><div class="acts"><button type="submit" class="c">Toevoegen</button></div></form>
+      <div class="status" id="lid-status"></div>
+    </div>
+    <p class="small" style="margin-top:24px">Campings, highlights en coördinaten zijn door Claude samengesteld. Kijk op de campingsite voordat je boekt. Fietsafstanden zijn hemelsbreed × 1,25 en gaan uit van 13 km/u met kinderzitjes of een fietskar.</p>
+  </div>
+</div>
+
+<div id="dt" hidden>
+  <div class="bar">
+    <button id="back" aria-label="Terug naar route">‹ Route</button>
+    <span class="t" id="bart"></span>
+    <button id="prev" aria-label="Vorige stop">←</button>
+    <button id="next" aria-label="Volgende stop">→</button>
+  </div>
+  <div class="mapbox"><svg id="dmap" role="img" aria-label="Kaart van deze stop"></svg>
+    <div class="legend"><span>▲ camping</span><span>● highlight</span><span>ringen: 5 en 10 km fietsen</span></div></div>
+  <div class="wrap">
+    <div class="dhead">
+      <div class="small" id="d-dates"></div>
+      <h1 id="d-name"></h1>
+      <div class="ar" id="d-area"></div>
+      <div class="nights"><button id="nminus" aria-label="Nacht minder">−</button><b id="d-n"></b><span>nachten</span><button id="nplus" aria-label="Nacht meer">+</button><span class="small" id="d-drive"></span></div>
+    </div>
+    <div class="note"><span id="d-why"></span></div>
+    <div class="note"><strong id="d-bikelbl"></strong><span id="d-bike"></span></div>
+
+    <h2>Campings</h2>
+    <ul class="list" id="d-camps"></ul>
+    <h2>Highlights op fietsafstand</h2>
+    <ul class="list" id="d-hls"></ul>
+
+    <h2>Zelf iets toevoegen</h2>
+    <form class="box" id="xform">
+      <div class="seg" role="radiogroup" aria-label="Soort">
+        <label><input type="radio" name="xkind" id="xk-h" value="highlight" checked><span>Highlight</span></label>
+        <label><input type="radio" name="xkind" id="xk-c" value="camping"><span>Camping</span></label>
+      </div>
+      <label for="x-name">Naam</label>
+      <input id="x-name" required>
+      <label for="x-loc">Locatie: plaatsnaam, of plak een Google Maps-link</label>
+      <input id="x-loc">
+      <label for="x-note">Notitie</label>
+      <input id="x-note">
+      <div class="acts"><button class="p" type="submit" id="x-go">Toevoegen</button></div>
+      <div class="status" id="x-status"></div>
+    </form>
+
+    <h2>Wat komt hierna?</h2>
+    <p class="small" id="sg-intro">Claude zoekt drie plekken die passen tussen deze stop en de volgende: fietsvriendelijk, met campings die geschikt zijn voor een grote camper en kleine kinderen.</p>
+    <div class="acts"><button class="c" id="sg-go">Suggesties zoeken</button></div>
+    <div class="status" id="sg-status"></div>
+    <ul class="list" id="sg-list"></ul>
+
+    <div class="dz">
+      <button id="del">Stop verwijderen</button>
+      <span id="delc" hidden><button class="p" id="dely">Ja, verwijder</button> <button id="deln">Annuleer</button></span>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+{
+const FAM='Gezin met een camper dat vanaf de camping alles met de fiets doet.';
+const TYPES={strand:'Strand',kinderen:'Kinderen',natuur:'Natuur',stad:'Stad',cultuur:'Cultuur',fietsen:'Fietsen',eten:'Eten',anders:'Anders'};
+const BIKE={3:'Top fietsgebied',2:'Goed te fietsen, met wat heuvels',1:'Heuvelachtig, dus de fiets beperkt'};
+const S={stops:[],extras:[],checks:{},start:'2027-04-24',geo:null,db:null,sample:null,web:false,loaded:false,sugg:[],busy:{}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=+v;return Number.isFinite(n)?n:null};
+const okUrl=u=>typeof u==='string'&&/^https:\/\//i.test(u);
+const rad=d=>d*Math.PI/180;
+const hav=(a,b)=>{const R=6371,dl=rad(b.lat-a.lat),dg=rad(b.lng-a.lng),x=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const hasLL=p=>p&&num(p.lat)!==null&&num(p.lng)!==null;
+const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):new Date(2027,3,24)};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=d=>d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const slug=s=>(String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'plek')+'-'+Math.random().toString(36).slice(2,6);
+const gm=p=>'https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng;
+const gmq=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const gbike=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+a.lat+','+a.lng+'&destination='+b.lat+','+b.lng+'&travelmode=bicycling';
+const gs=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
+
+/* ---------- planning ---------- */
+function plan(){
+  let d=pd(S.start),tot=0,km=0;
+  return S.stops.map((s,i)=>{
+    const n=Math.max(1,num(s.nights)||1);const prev=S.stops[i-1];
+    const dk=prev&&hasLL(prev)&&hasLL(s)?hav(prev,s)*1.3:0;
+    const r={s,i,from:new Date(d),to:addD(d,n),n,dk,dh:dk/72};
+    d=addD(d,n);tot+=n;km+=dk;r.tot=tot;r.km=km;return r;
+  });
+}
+const hrs=h=>{const m=Math.round(h*60/10)*10;return Math.floor(m/60)+' u '+String(m%60).padStart(2,'0')};
+function mainCamp(s){return (s.campings||[]).find(hasLL)||(hasLL(s)?s:null)}
+function itemsOf(s){
+  const ex=S.extras.filter(x=>x.stop===s.id);
+  const camps=[...(s.campings||[]).map(c=>({...c,own:false})),...ex.filter(x=>x.kind==='camping').map(x=>({...x,own:true}))];
+  const mc=mainCamp(s);
+  const hls=[...(s.highlights||[]).map(h=>({...h,own:false})),...ex.filter(x=>x.kind!=='camping').map(x=>({...x,own:true}))]
+    .map(h=>({...h,km:mc&&hasLL(h)?hav(mc,h)*1.25:null})).sort((a,b)=>(a.km??999)-(b.km??999));
+  return {camps,hls};
+}
+
+/* ---------- map ---------- */
+const my=lat=>-Math.log(Math.tan(Math.PI/4+rad(lat)/2))*180/Math.PI;
+function decode(g){
+  const out={};
+  for(const lod of ['c','f']){out[lod]=[];
+    for(const [iso,rings] of g[lod]||[])for(const r of rings){
+      const pts=[];let x=0,y=0,a=1e9,b=1e9,c=-1e9,d=-1e9;
+      for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];const X=x/1000,Y=my(y/1000);pts.push(X,Y);if(X<a)a=X;if(X>c)c=X;if(Y<b)b=Y;if(Y>d)d=Y}
+      out[lod].push({iso,pts,bb:[a,b,c,d]});
+    }}
+  return out;
+}
+function frame(svg,pts,minSpan){
+  const w=svg.clientWidth||360,h=svg.clientHeight||300;
+  let xs=pts.map(p=>p.lng),ys=pts.map(p=>my(p.lat));
+  if(!xs.length){xs=[-9,3];ys=[my(36),my(43.8)]}
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  let W=Math.max(x1-x0,minSpan),H=Math.max(y1-y0,minSpan);
+  W*=1.25;H*=1.3;
+  if(W/H<w/h)W=H*w/h;else H=W*h/w;
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  return {x:cx-W/2,y:cy-H/2,W,H,k:W/w};
+}
+function land(f){
+  if(!S.geo)return '';
+  const lod=f.W>3.5?'c':'f',X1=f.x+f.W,Y1=f.y+f.H;let d='';
+  for(const r of S.geo[lod]){const b=r.bb;if(b[2]<f.x||b[0]>X1||b[3]<f.y||b[1]>Y1)continue;
+    const p=r.pts;let s='M'+p[0].toFixed(4)+' '+p[1].toFixed(4);
+    for(let i=2;i<p.length;i+=2)s+='L'+p[i].toFixed(4)+' '+p[i+1].toFixed(4);
+    d+=s+'Z';}
+  return '<path d="'+d+'" fill="var(--land)" stroke="var(--bd)" stroke-width="'+(0.8*f.k)+'" stroke-linejoin="round"/>';
+}
+function txt(x,y,t,f,o={}){
+  return '<text x="'+x+'" y="'+y+'" font-size="'+((o.size||12)*f.k)+'" font-weight="'+(o.w||500)+'" text-anchor="'+(o.a||'middle')+'" dominant-baseline="'+(o.b||'central')+'" fill="'+(o.fill||'var(--ink)')+'"'+(o.halo===false?'':' stroke="var(--land)" stroke-width="'+(3*f.k)+'" paint-order="stroke"')+'>'+esc(t)+'</text>';
+}
+function drawOv(){
+  const svg=$('ovmap');const P=plan();const pts=P.map(r=>r.s).filter(hasLL);
+  const f=frame(svg,pts.length?pts:[],1);
+  svg.setAttribute('viewBox',f.x+' '+f.y+' '+f.W+' '+f.H);
+  let line='';pts.forEach((s,i)=>line+=(i?'L':'M')+s.lng+' '+my(s.lat));
+  let dots='';
+  P.forEach(r=>{if(!hasLL(r.s))return;const x=r.s.lng,y=my(r.s.lat);
+    dots+='<g class="pin" data-id="'+esc(r.s.id)+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="'+(11*f.k)+'" fill="var(--cobg)" stroke="#fff" stroke-width="'+(2*f.k)+'"/>'+txt(x,y,r.i+1,f,{size:11,w:700,fill:'#fff',halo:false})+'<circle cx="'+x+'" cy="'+y+'" r="'+(22*f.k)+'" fill="transparent"/></g>';});
+  svg.innerHTML='<rect x="'+f.x+'" y="'+f.y+'" width="'+f.W+'" height="'+f.H+'" fill="var(--sea)"/>'+land(f)+
+    '<path d="'+line+'" fill="none" stroke="var(--acc)" stroke-width="'+(3*f.k)+'" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+(7*f.k)+' '+(5*f.k)+'"/>'+dots;
+}
+function drawDt(){
+  const s=cur();if(!s)return;const svg=$('dmap');const {camps,hls}=itemsOf(s);const mc=mainCamp(s);
+  const pts=[...camps,...hls].filter(hasLL);if(mc)pts.push(mc);
+  const f=frame(svg,pts,0.09);
+  svg.setAttribute('viewBox',f.x+' '+f.y+' '+f.W+' '+f.H);
+  let g='';
+  if(mc){const cx=mc.lng,cy=my(mc.lat),u=1/(111.32*Math.cos(rad(mc.lat)));
+    for(const km of [5,10]){const r=km/1.25*u;g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+(km===5?'var(--co)':'none')+'" fill-opacity=".07" stroke="var(--co)" stroke-width="'+(1.4*f.k)+'" stroke-dasharray="'+(5*f.k)+' '+(4*f.k)+'"/>'+txt(cx,cy-r,km+' km',f,{size:11,fill:'var(--co)'});}}
+  hls.forEach((h,i)=>{if(!hasLL(h))return;const x=h.lng,y=my(h.lat);
+    g+='<g class="pt" data-k="h'+i+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="'+(10*f.k)+'" fill="var(--co)" stroke="var(--land)" stroke-width="'+(2*f.k)+'"/>'+txt(x,y,i+1,f,{size:10,w:700,fill:light()?'#fff':'#0c1524',halo:false})+txt(x+14*f.k,y,short(h.name),f,{size:12,a:'start'})+'<circle cx="'+x+'" cy="'+y+'" r="'+(20*f.k)+'" fill="transparent"/></g>';});
+  camps.forEach((c,i)=>{if(!hasLL(c))return;const x=c.lng,y=my(c.lat),a=11*f.k;
+    g+='<g class="pt" data-k="c'+i+'" style="cursor:pointer"><path d="M'+x+' '+(y-a)+'L'+(x+a)+' '+(y+a*.8)+'L'+(x-a)+' '+(y+a*.8)+'Z" fill="var(--acc)" stroke="var(--land)" stroke-width="'+(2*f.k)+'" stroke-linejoin="round"/>'+txt(x,y+a*.8+10*f.k,short(c.name),f,{size:12,w:600})+'<circle cx="'+x+'" cy="'+y+'" r="'+(20*f.k)+'" fill="transparent"/></g>';});
+  svg.innerHTML='<rect x="'+f.x+'" y="'+f.y+'" width="'+f.W+'" height="'+f.H+'" fill="var(--sea)"/>'+land(f)+g;
+}
+const short=t=>{t=String(t||'');return t.length>24?t.slice(0,22)+'…':t};
+const light=()=>{const t=document.documentElement.dataset.theme;return t?t==='light':!matchMedia('(prefers-color-scheme: dark)').matches};
+
+/* ---------- overview ---------- */
+function renderOv(){
+  const P=plan();
+  const st=$('startdate');if(document.activeElement!==st)st.value=S.start;
+  if(P.length){const last=P[P.length-1];
+    $('facts').innerHTML=[[P.length,'stops'],[last.tot,'nachten'],[fmt(last.to),'grens Frankrijk'],['± '+Math.round(last.km/50)*50,'km rijden']].map(([b,s])=>'<div><b>'+esc(b)+'</b><span>'+esc(s)+'</span></div>').join('');}
+  else $('facts').innerHTML='';
+  $('stops').innerHTML=P.map(r=>{const s=r.s;const b=num(s.bike)||2;
+    const dr=r.i?'<li class="drive'+(r.dh>3.6?' long':'')+'">'+(r.dk?'± '+Math.round(r.dk)+' km · '+hrs(r.dh)+' rijden'+(r.dh>3.6?' · splitsen?':''):'Rijafstand onbekend')+'</li>':'';
+    return dr+'<li><button class="stop" data-id="'+esc(s.id)+'"><span class="num">'+(r.i+1)+'</span><span><span class="dt">'+esc(fmt(r.from))+' – '+esc(fmt(r.to))+'</span><span class="nm" style="display:block">'+esc(s.name)+'</span><span class="ar">'+esc(s.area||'')+'</span><span class="meta"><span class="chip">'+r.n+' '+(r.n===1?'nacht':'nachten')+'</span><span class="chip b'+b+'">'+esc(BIKE[b]||'')+'</span>'+(S.extras.some(x=>x.stop===s.id)?'<span class="chip">eigen plekken</span>':'')+'</span></span></button></li>';}).join('');
+  const sel=$('ns-after'),v=sel.value;
+  sel.innerHTML=S.stops.map((s,i)=>'<option value="'+esc(s.id)+'">'+(i+1)+'. '+esc(s.name)+'</option>').join('');
+  if(v&&S.stops.some(s=>s.id===v))sel.value=v;else if(S.stops.length)sel.value=S.stops[S.stops.length-1].id;
+  drawOv();
+}
+
+/* ---------- detail ---------- */
+let curId=null;
+const cur=()=>S.stops.find(s=>s.id===curId);
+function renderDt(){
+  const s=cur();if(!s)return;const P=plan();const r=P.find(x=>x.s.id===s.id);
+  $('bart').textContent=(r.i+1)+'. '+s.name;
+  $('prev').disabled=r.i===0;$('next').disabled=r.i===P.length-1;
+  $('d-dates').textContent=fmt(r.from)+' – '+fmt(r.to);
+  $('d-name').textContent=s.name;$('d-area').textContent=[s.area,{ES:'Spanje',PT:'Portugal',FR:'Frankrijk',LU:'Luxemburg'}[s.country]].filter(Boolean).join(' · ');
+  $('d-n').textContent=r.n;
+  $('d-drive').textContent=r.dk?'Rit hiernaartoe ± '+Math.round(r.dk)+' km, '+hrs(r.dh):'';
+  $('d-why').textContent=s.why||'';
+  const b=num(s.bike)||2;$('d-bikelbl').textContent='Fietsen: '+(BIKE[b]||'');$('d-bike').textContent=s.bikeNote||'';
+  const {camps,hls}=itemsOf(s);const mc=mainCamp(s);
+  $('d-camps').innerHTML=camps.length?camps.map((c,i)=>campHtml(c,i,s,r)).join(''):'<li class="empty">Nog geen camping. Voeg er hieronder een toe.</li>';
+  $('d-hls').innerHTML=hls.length?hls.map((h,i)=>{const km=h.km;
+    const far=km!==null&&km>15;
+    return '<li class="item" id="it-h'+i+'"><div class="top"><span class="k">'+(i+1)+'</span><div><div class="nm">'+esc(h.name)+'</div><div class="km">'+esc(TYPES[h.type]||'Highlight')+(km!==null?' · ± '+(km<10?km.toFixed(1):Math.round(km))+' km'+(far?' · met camper of OV':' · ± '+Math.max(5,Math.round(km/13*60/5)*5)+' min fietsen'):'')+(h.own?' · eigen plek':'')+'</div>'+(h.note?'<p>'+esc(h.note)+'</p>':'')+'</div></div><div class="acts">'+
+      (hasLL(h)?'<a href="'+gm(h)+'" target="_blank" rel="noopener">Kaart</a>':'')+(hasLL(h)&&mc&&!far?'<a href="'+gbike(mc,h)+'" target="_blank" rel="noopener">Fietsroute</a>':'')+(h.own?'<button data-delx="'+esc(h.id)+'">Verwijder</button>':'')+'</div></li>';}).join(''):'<li class="empty">Nog geen highlights.</li>';
+  renderSugg();
+  drawDt();
+}
+function campHtml(c,i,s,r){
+  const key=c.id||('c-'+i);const ck=S.checks[key];const busy=S.busy[key];
+  let chk='';
+  if(ck){
+    const rows=[['Open',ck.open],['Op jullie data',ck.availability],['Prijs',ck.price],['Kinderen',ck.kids],['Fiets',ck.bike],['Grote camper',ck.camper]].filter(x=>x[1]);
+    chk='<div class="chk">'+(num(ck.rating)!==null?'<span class="score">'+esc(ck.rating)+'</span> <span class="small">'+esc(ck.ratingSource||'')+'</span>':'<span class="small">Geen review-score gevonden</span>')+
+      (ck.summary?'<p>'+esc(ck.summary)+'</p>':'')+(rows.length?'<dl>'+rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl>':'')+
+      (ck.warnings?'<p class="warn">'+esc(ck.warnings)+'</p>':'')+
+      ((ck.sources||[]).filter(x=>okUrl(x&&x.url)).slice(0,4).map(x=>'<div class="src"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title||x.url)+'</a></div>').join(''))+
+      '<div class="small" style="margin-top:6px">Gecheckt op '+esc(ck.when||'')+' door Claude. Echte beschikbaarheid zie je alleen op de boekingssite.</div></div>';
+  }
+  const book=okUrl(ck&&ck.url)?'<a href="'+esc(ck.url)+'" target="_blank" rel="noopener">Website / boeken</a>':'<a href="'+gs(c.name+' '+(s.area||s.name)+' reserveren')+'" target="_blank" rel="noopener">Zoek boekingssite</a>';
+  return '<li class="item" id="it-c'+i+'"><div class="top"><span class="k cmp">▲</span><div><div class="nm">'+esc(c.name)+'</div>'+(c.own?'<div class="km">eigen plek</div>':'')+(c.note?'<p>'+esc(c.note)+'</p>':'')+'</div></div>'+
+    '<div class="acts">'+(S.sample?'<button class="p" data-chk="'+i+'"'+(busy?' disabled':'')+'>'+(busy?'Bezig met checken…':ck?'Opnieuw checken':'Check reviews en beschikbaarheid')+'</button>':'')+
+    '<a href="'+gmq(c.name+' '+(s.area||s.name))+'" target="_blank" rel="noopener">Google-reviews</a>'+book+(c.own?'<button data-delx="'+esc(c.id)+'">Verwijder</button>':'')+'</div>'+
+    (busy&&typeof busy==='string'?'<div class="status">'+esc(busy)+'</div>':'')+chk+'</li>';
+}
+function renderSugg(){
+  const has=!!S.sample;$('sg-go').hidden=!has;
+  if(!has){$('sg-status').textContent='Suggesties en campingchecks door Claude werken alleen in de Claude-versie van deze app. Hier kun je zelf plekken toevoegen.';$('sg-intro').hidden=true}
+  $('sg-list').innerHTML=S.sugg.map((g,i)=>'<li class="sug"><div class="nm">'+esc(g.name)+'</div><div class="small">'+esc([g.area,g.country].filter(Boolean).join(' · '))+(num(g.nights)?' · '+esc(g.nights)+' nachten':'')+'</div>'+
+    (g.why?'<p>'+esc(g.why)+'</p>':'')+(g.bikeNote?'<p class="small">Fietsen: '+esc(g.bikeNote)+'</p>':'')+
+    ((g.campings||[]).length?'<p class="small">Campings: '+esc(g.campings.map(c=>c.name).join(', '))+'</p>':'')+
+    ((g.highlights||[]).length?'<p class="small">Highlights: '+esc(g.highlights.map(c=>c.name).join(', '))+'</p>':'')+
+    '<div class="acts"><button class="p" data-addsg="'+i+'"'+(g.added?' disabled':'')+'>'+(g.added?'Toegevoegd':'Voeg toe na deze stop')+'</button>'+(hasLL(g)?'<a href="'+gm(g)+'" target="_blank" rel="noopener">Kaart</a>':'')+'</div></li>').join('');
+}
+
+/* ---------- routing ---------- */
+function route(){
+  if(!S.user)return;
+  const h=decodeURIComponent(location.hash.slice(1));
+  const s=S.stops.find(x=>x.id===h);
+  if(s){const changed=curId!==s.id;curId=s.id;$('ov').hidden=true;$('dt').hidden=false;if(changed){S.sugg=[];$('sg-status').textContent='';resetDel();scrollTo(0,0)}renderDt();}
+  else{curId=null;$('dt').hidden=true;$('ov').hidden=false;renderOv();}
+}
+function go(id){location.hash=id?'#'+id:'#route'}
+function step(d){const i=S.stops.findIndex(s=>s.id===curId);const n=S.stops[i+d];if(n)go(n.id)}
+function render(){if(curId)route();else{renderOv();if(location.hash.length>1&&location.hash!=='#route')route()}}
+
+/* ---------- geocode ---------- */
+function parseLL(t){
+  t=String(t||'');let m=/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/.exec(t)||/[?&](?:q|query|ll|destination)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/.exec(t)||/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/.exec(t);
+  return m?{lat:+m[1],lng:+m[2]}:null;
+}
+async function geocode(name,loc,near){
+  const ll=parseLL(loc);if(ll)return ll;
+  if(!S.sample){
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=nl&q='+encodeURIComponent([name,loc].filter(Boolean).join(', ')+(near&&!loc?', '+near:''))).then(x=>x.json()).catch(()=>[]);
+    if(Array.isArray(r)&&r[0]&&num(r[0].lat)!==null)return {lat:+r[0].lat,lng:+r[0].lon};
+    return null;
+  }
+  const q='Geef de coördinaten (WGS84, decimaal) van deze plek. Plek: "'+name+'"'+(loc?', locatie: "'+loc+'"':'')+(near?'. Ligt waarschijnlijk in de buurt van '+near:'')+'. Antwoord alleen met JSON: {"lat":number,"lng":number,"found":boolean}. Als je de plek niet kent, found=false.';
+  const r=await S.sample.json(q,{modelTier:'default'});
+  return r&&r.found!==false&&num(r.lat)!==null&&num(r.lng)!==null?{lat:+r.lat,lng:+r.lng}:null;
+}
+
+/* ---------- Claude: check & suggest ---------- */
+async function check(i){
+  const s=cur();const c=itemsOf(s).camps[i];if(!c)return;const key=c.id||('c-'+i);
+  const r=plan().find(x=>x.s.id===s.id);
+  S.busy[key]=S.web?'Claude zoekt op het web naar reviews en openingstijden. Dit duurt ongeveer een halve minuut.':'Claude kijkt wat er bekend is (zonder webzoeken)…';renderDt();
+  const q='Je bent een nauwkeurige reisassistent. '+FAM+'\nControleer deze camping: "'+c.name+'" bij '+(s.name)+' ('+(s.area||'')+', '+(s.country||'')+'). Geplande aankomst '+ymd(r.from)+' voor '+r.n+' nachten.\n'+
+   'Zoek: is de camping open in die periode (openingsseizoen), de review-score (Google, ACSI, Pitchup of ANWB; noem de bron en de schaal), wat gezinnen in reviews zeggen, of er plekken zijn voor een grote camper, de prijsindicatie voor 2 volwassenen en 2 kinderen met camper per nacht, de kindvoorzieningen, en hoe fietsvriendelijk de omgeving is. Echte beschikbaarheid kun je niet live zien: zeg bij availability eerlijk wat je weet (bijvoorbeeld "online te reserveren, in mei meestal genoeg plek" of "in juli vaak vol, boek vooruit").\n'+
+   'Antwoord in het Nederlands, kort, alleen als JSON: {"open":string,"availability":string,"rating":number|null,"ratingSource":string,"summary":string,"kids":string,"bike":string,"camper":string,"price":string,"warnings":string,"url":string (officiële website, https),"sources":[{"title":string,"url":string}]}. Laat een veld leeg ("") als je het niet weet. Verzin niets.';
+  try{
+    const res=await S.sample.json(q,S.web?{webSearch:true}:{});
+    const o=res&&typeof res==='object'?res:{};
+    const doc={open:str(o.open),availability:str(o.availability),rating:num(o.rating),ratingSource:str(o.ratingSource),summary:str(o.summary,400),kids:str(o.kids),bike:str(o.bike),camper:str(o.camper),price:str(o.price),warnings:str(o.warnings),url:okUrl(o.url)?o.url:'',sources:Array.isArray(o.sources)?o.sources.filter(x=>x&&okUrl(x.url)).slice(0,5).map(x=>({title:str(x.title,120),url:x.url})):[],when:new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'}),camping:c.name};
+    S.checks[key]=doc;delete S.busy[key];renderDt();
+    if(S.db)await S.db.doc('checks/'+safeId(key)).set(doc).catch(()=>{});
+  }catch(e){S.busy[key]=e&&e.code==='rate_limited'?'Even te veel vragen. Probeer het over een minuut opnieuw.':'Check is niet gelukt'+(e&&e.message?': '+e.message:'');renderDt();setTimeout(()=>{delete S.busy[key];renderDt()},6000)}
+}
+const str=(v,n=240)=>typeof v==='string'?v.slice(0,n):(v==null?'':String(v).slice(0,n));
+const safeId=k=>String(k).replace(/[^A-Za-z0-9_-]/g,'-').slice(0,120)||'x';
+async function suggest(){
+  const s=cur();const i=S.stops.findIndex(x=>x.id===s.id);const nx=S.stops[i+1];const r=plan()[i];
+  $('sg-go').disabled=true;$('sg-status').textContent='Claude denkt na over de volgende plekken'+(S.web?' en zoekt campings op het web…':'…');
+  const q='Je bent een ervaren camperreis-adviseur. '+FAM+'\nHuidige stop: '+s.name+' ('+(s.area||'')+'), vertrek daar rond '+ymd(r.to)+'. '+(nx?'De volgende geplande stop is '+nx.name+' ('+(nx.area||'')+').':'Daarna gaan ze richting Frankrijk.')+' Ze willen het niet te heet, dus houd rekening met de temperatuur in die periode.\n'+
+   'Stel 3 plekken voor die logisch op de route liggen (maximaal 3 uur rijden), elk met 1 of 2 echt bestaande campings (geschikt voor een grote camper, met kindvoorzieningen) en 2 of 3 highlights die met de fiets bereikbaar zijn.\n'+
+   'Antwoord in het Nederlands, alleen als JSON-array: [{"name":string,"area":string,"country":"ES"|"PT"|"FR","lat":number,"lng":number,"nights":number,"bike":1|2|3,"why":string,"bikeNote":string,"campings":[{"name":string,"lat":number,"lng":number,"note":string}],"highlights":[{"name":string,"type":"strand"|"kinderen"|"natuur"|"stad"|"cultuur"|"fietsen"|"eten","lat":number,"lng":number,"note":string}]}]';
+  try{
+    const res=await S.sample.json(q,S.web?{webSearch:true}:{});
+    const arr=Array.isArray(res)?res:(res&&Array.isArray(res.suggestions)?res.suggestions:[]);
+    S.sugg=arr.slice(0,4).filter(g=>g&&g.name).map(cleanStop);
+    $('sg-status').textContent=S.sugg.length?'':'Geen bruikbare suggesties gekregen. Probeer het nog eens.';
+  }catch(e){$('sg-status').textContent=e&&e.code==='rate_limited'?'Even te veel vragen. Probeer het over een minuut opnieuw.':'Dat lukte niet'+(e&&e.message?': '+e.message:'')}
+  $('sg-go').disabled=false;renderSugg();
+}
+function cleanStop(g){
+  const pt=p=>({name:str(p.name,80),lat:num(p.lat),lng:num(p.lng),note:str(p.note,300),type:TYPES[p.type]?p.type:'anders'});
+  return {name:str(g.name,60),area:str(g.area,80),country:['ES','PT','FR'].includes(g.country)?g.country:'',lat:num(g.lat),lng:num(g.lng),nights:Math.min(14,Math.max(1,Math.round(num(g.nights)||3))),bike:[1,2,3].includes(+g.bike)?+g.bike:2,why:str(g.why,400),bikeNote:str(g.bikeNote,300),
+    campings:(Array.isArray(g.campings)?g.campings:[]).slice(0,3).map(c=>({...pt(c),id:slug(c.name||'camping')})).map(({type,...c})=>c),
+    highlights:(Array.isArray(g.highlights)?g.highlights:[]).slice(0,5).map(pt)};
+}
+async function addStopAfter(afterId,data){
+  const i=S.stops.findIndex(s=>s.id===afterId);
+  const a=i>=0?num(S.stops[i].order)||0:(S.stops.length?num(S.stops[S.stops.length-1].order)||0:0);
+  const nx=S.stops[i+1];const order=nx?(a+(num(nx.order)||a+20))/2:a+10;
+  const id=slug(data.name);
+  await S.db.doc('stops/'+id).set({...data,order});
+  return id;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-id],[data-chk],[data-addsg],[data-delx],.pt');if(!t)return;
+  if(t.dataset.id)go(t.dataset.id);
+  else if(t.dataset.chk)check(+t.dataset.chk);
+  else if(t.dataset.addsg){const g=S.sugg[+t.dataset.addsg];if(!g||!S.db)return;t.disabled=true;
+    addStopAfter(curId,(({added,...x})=>x)(g)).then(()=>{g.added=true;renderSugg();$('sg-status').textContent=g.name+' staat nu in de route, na deze stop.'}).catch(()=>{t.disabled=false;$('sg-status').textContent='Opslaan lukte niet.'})}
+  else if(t.dataset.delx){if(S.db)S.db.doc('extras/'+t.dataset.delx).delete().catch(()=>{})}
+  else if(t.dataset.k){const el=$('it-'+t.dataset.k);if(el){el.scrollIntoView({block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600)}}
+});
+$('back').onclick=()=>go(null);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(!curId||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+let tx=null,ty=0;
+$('dt').addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY},{passive:true});
+$('dt').addEventListener('touchend',e=>{if(tx===null)return;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;tx=null;if(Math.abs(dx)>80&&Math.abs(dy)<45)step(dx<0?1:-1)},{passive:true});
+async function nights(d){const s=cur();if(!s||!S.db)return;const n=Math.min(30,Math.max(1,(num(s.nights)||1)+d));if(n===s.nights)return;s.nights=n;renderDt();await S.db.doc('stops/'+s.id).update({nights:n}).catch(()=>{})}
+$('nminus').onclick=()=>nights(-1);$('nplus').onclick=()=>nights(1);
+$('startdate').addEventListener('change',e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||!S.db)return;S.start=v;renderOv();S.db.doc('trip/main').set({start:v}).catch(()=>{})});
+$('del').onclick=()=>{$('del').hidden=true;$('delc').hidden=false};
+const resetDel=()=>{$('del').hidden=false;$('delc').hidden=true};
+$('deln').onclick=resetDel;
+$('dely').onclick=async()=>{const id=curId;if(!S.db)return;await S.db.doc('stops/'+id).delete().catch(()=>{});go(null)};
+$('sg-go').onclick=suggest;
+$('xform').addEventListener('submit',async e=>{e.preventDefault();const s=cur();if(!s||!S.db)return;
+  const kind=$('xk-c').checked?'camping':'highlight',name=$('x-name').value.trim(),loc=$('x-loc').value.trim(),note=$('x-note').value.trim();if(!name)return;
+  $('x-go').disabled=true;$('x-status').textContent='Locatie zoeken…';
+  let ll=null;try{ll=await geocode(name,loc,s.name+', '+(s.area||''))}catch(_){}
+  const id=slug(name);
+  try{await S.db.doc('extras/'+id).set({stop:s.id,kind,name,note,type:kind==='camping'?'':'anders',lat:ll?ll.lat:null,lng:ll?ll.lng:null,created:Date.now()});
+    $('x-status').textContent=ll?name+' is toegevoegd.':name+' is toegevoegd, maar zonder punt op de kaart (locatie niet gevonden). Plak een Google Maps-link voor een exacte plek.';
+    $('xform').reset();}catch(_){$('x-status').textContent='Opslaan lukte niet.'}
+  $('x-go').disabled=false;});
+$('nsform').addEventListener('submit',async e=>{e.preventDefault();if(!S.db)return;
+  const name=$('ns-name').value.trim();if(!name)return;const loc=$('ns-loc').value.trim();
+  $('ns-go').disabled=true;$('ns-status').textContent='Locatie zoeken…';
+  let ll=null;try{ll=await geocode(name,loc,'Spanje, Portugal of Frankrijk')}catch(_){}
+  try{const id=await addStopAfter($('ns-after').value,{name,area:loc&&!parseLL(loc)?loc:'',country:'',nights:Math.min(30,Math.max(1,+$('ns-nights').value||3)),lat:ll?ll.lat:null,lng:ll?ll.lng:null,bike:2,why:$('ns-note').value.trim(),bikeNote:'',campings:[],highlights:[]});
+    $('ns-status').textContent=name+' is toegevoegd'+(ll?'.':', maar zonder locatie.');$('nsform').reset();setTimeout(()=>go(id),400);}
+  catch(_){$('ns-status').textContent='Opslaan lukte niet.'}
+  $('ns-go').disabled=false;});
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{if(curId)drawDt();else drawOv()});ro.observe($('ovmap'));ro.observe($('dmap'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(curId)drawDt()});
+
+/* ---------- boot ---------- */
+renderOv();
+fetch('geo.json').then(r=>r.json()).then(g=>{S.geo=decode(g);if(curId)drawDt();else drawOv()}).catch(()=>{});
+const FB={apiKey:'AIzaSyBLeT-wnwCUv_jU4W7Uo0mI6bs040d_TOQ',authDomain:'padeltournooi.firebaseapp.com',databaseURL:'https://padeltournooi-default-rtdb.europe-west1.firebasedatabase.app',projectId:'padeltournooi',appId:'1:248661724675:web:cce9e7659970cdbebd0836'};
+const ekey=e=>String(e).trim().toLowerCase().replace(/\./g,',');
+const arr=v=>Array.isArray(v)?v.filter(Boolean):(v&&typeof v==='object'?Object.values(v):[]);
+const clean=d=>JSON.parse(JSON.stringify(d));
+if(typeof firebase==='undefined'){$('login-msg').textContent='Firebase kon niet geladen worden. Controleer je internetverbinding en herlaad de pagina.';$('loginbtn').hidden=true}
+else{
+  firebase.initializeApp(FB);
+  const auth=firebase.auth(),rt=firebase.database();
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+  const fail=e=>{$('login-msg').textContent='Inloggen lukte niet'+(e&&e.code?' ('+e.code+')':'')+'. Probeer het opnieuw.'};
+  auth.getRedirectResult().catch(fail);
+  $('loginbtn').onclick=()=>{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+    auth.signInWithPopup(pr).catch(e=>{if(e&&/popup|operation-not-supported|cancelled-popup/.test(e.code||''))return auth.signInWithRedirect(pr).catch(fail);if(e&&e.code!=='auth/popup-closed-by-user')fail(e)})};
+  $('logout').onclick=()=>auth.signOut();
+  S.db={doc:p=>{const r=rt.ref('camper/'+p);return{set:d=>r.set(clean(d)),update:d=>r.update(clean(d)),delete:()=>r.remove()}}};
+  let refs=[],tm=null;
+  const stop=()=>{refs.forEach(r=>r.off());refs=[];clearTimeout(tm)};
+  auth.onAuthStateChanged(u=>{
+    stop();S.user=u||null;S.loaded=false;S.stops=[];S.extras=[];S.checks={};
+    $('who').textContent=u?u.email:'';$('logout').hidden=!u;
+    if(!u){$('login').hidden=false;$('ov').hidden=true;$('dt').hidden=true;$('login-msg').textContent='Log in met je Google-account om de route te bekijken en aan te passen.';$('loginbtn').hidden=false;return}
+    $('login').hidden=true;$('ovstatus').textContent='Route laden…';route();
+    tm=setTimeout(()=>{if(!S.loaded)$('ovstatus').textContent='De route laadt nog niet. Controleer je verbinding.'},10000);
+    const main=rt.ref('camper');refs.push(main);
+    main.on('value',snap=>{
+      const v=snap.val()||{};S.loaded=true;clearTimeout(tm);
+      S.stops=Object.entries(v.stops||{}).map(([id,d])=>({...d,id,campings:arr(d.campings),highlights:arr(d.highlights)})).sort((a,b)=>(num(a.order)||0)-(num(b.order)||0));
+      S.extras=Object.entries(v.extras||{}).map(([id,d])=>({...d,id}));
+      S.checks=v.checks||{};
+      const ts=v.trip&&v.trip.main&&v.trip.main.start;if(/^\d{4}-\d\d-\d\d$/.test(ts||''))S.start=ts;
+      $('ovstatus').textContent=S.stops.length?'':'Nog geen stops. Laad de startroute, of voeg hieronder je eerste stop toe.';
+      $('seedrow').hidden=!!S.stops.length;
+      render();
+    },e=>{clearTimeout(tm);$('ov').hidden=true;$('dt').hidden=true;$('login').hidden=false;$('loginbtn').hidden=true;
+      $('login-msg').textContent=u.email+' heeft (nog) geen toegang tot deze route. Vraag de eigenaar om dit e-mailadres toe te voegen als reisgenoot, of log uit en kies een ander account.'});
+    const leden=rt.ref('camperLeden');refs.push(leden);
+    leden.on('value',s=>{const v=s.val()||{};const l=Object.entries(v).map(([k,d])=>({k,email:d&&d.email||k.replace(/,/g,'.')}));
+      $('leden').innerHTML=l.length?l.map(x=>'<li><span>'+esc(x.email)+'</span><button data-rmlid="'+esc(x.k)+'">Verwijder</button></li>').join(''):'<li><span class="small">Nog geen reisgenoten. Alleen de eigenaar heeft toegang.</span></li>'},()=>{});
+  });
+  $('seedbtn').onclick=async()=>{if(S.stops.length)return;$('seedbtn').disabled=true;
+    try{const seed=await fetch('seed-stops.json',{cache:'no-store'}).then(r=>r.json());const up={};
+      for(const s of seed){const {id,...d}=s;up['stops/'+id]=d}
+      up['trip/main/start']=S.start;await rt.ref('camper').update(clean(up));}
+    catch(e){$('ovstatus').textContent='Laden lukte niet'+(e&&e.message?': '+e.message:'')}
+    $('seedbtn').disabled=false};
+  $('lidform').addEventListener('submit',async e=>{e.preventDefault();const em=$('lid-email').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return;
+    try{await rt.ref('camperLeden/'+ekey(em)).set({email:em,at:firebase.database.ServerValue.TIMESTAMP});$('lid-status').textContent=em+' kan nu meekijken en aanpassen.';$('lidform').reset()}
+    catch(_){$('lid-status').textContent='Alleen de eigenaar kan reisgenoten toevoegen.'}});
+  document.addEventListener('click',async e=>{const b=e.target.closest('[data-rmlid]');if(!b)return;
+    try{await rt.ref('camperLeden/'+b.dataset.rmlid).remove()}catch(_){$('lid-status').textContent='Alleen de eigenaar kan reisgenoten verwijderen.'}});
+}
+}
+</script>
+
+</body>
+</html>

@@ -51,6 +51,37 @@
         ".write": "!data.exists() && auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'eigenaar@gmail.com' || root.child('congresBeheer').child(auth.token.email.toLowerCase().replace('.', ',')).exists())",
         ".validate": "newData.hasChildren(['at', 'email', 'action']) && newData.child('at').val() == now && newData.child('email').val() == auth.token.email.toLowerCase() && newData.child('action').isString() && newData.child('action').val().length <= 100 && (!newData.child('detail').exists() || (newData.child('detail').isString() && newData.child('detail').val().length <= 500))"
       }
+    },
+    "camper": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'eigenaar@gmail.com' || root.child('camperLeden').child(auth.token.email.toLowerCase().replace('.', ',')).exists())",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'eigenaar@gmail.com' || root.child('camperLeden').child(auth.token.email.toLowerCase().replace('.', ',')).exists())",
+      "stops": {
+        "$id": {
+          ".validate": "newData.hasChildren(['name', 'order']) && newData.child('name').isString() && newData.child('name').val().length <= 100"
+        }
+      },
+      "extras": {
+        "$id": {
+          ".validate": "newData.hasChildren(['stop', 'name']) && newData.child('name').isString() && newData.child('name').val().length <= 100"
+        }
+      },
+      "trip": {
+        "main": {
+          "start": {
+            ".validate": "newData.isString() && newData.val().length == 10"
+          }
+        }
+      },
+      "$other": {
+        ".validate": "$other == 'checks'"
+      }
+    },
+    "camperLeden": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email.toLowerCase() == 'eigenaar@gmail.com' || root.child('camperLeden').child(auth.token.email.toLowerCase().replace('.', ',')).exists())",
+      ".write": "auth != null && auth.token.email_verified == true && auth.token.email.toLowerCase() == 'eigenaar@gmail.com'",
+      "$key": {
+        ".validate": "newData.child('email').isString() && newData.child('email').val().toLowerCase().replace('.', ',') == $key"
+      }
     }
   }
 }
