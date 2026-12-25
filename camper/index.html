@@ -107,6 +107,12 @@ form.box,.box{background:var(--card);border-radius:16px;padding:14px;margin-top:
 .dz{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
 .legend{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
 .legend span{font-size:12px;background:var(--bg);border-radius:99px;padding:3px 9px;opacity:.92}
+.ac{position:relative}
+#ns-ac{position:absolute;left:0;right:0;top:100%;z-index:10;background:var(--bg);border:1px solid var(--line);border-radius:12px;list-style:none;margin:4px 0 0;padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.18);max-height:340px;overflow:auto}
+#ns-ac li{padding:10px 12px;border-radius:8px;cursor:pointer;line-height:1.3}
+#ns-ac li[aria-selected=true],#ns-ac li:hover{background:var(--card)}
+#ns-ac small{display:block;color:var(--mute);font-size:13px}
+#ns-prev h3{margin-top:4px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
@@ -139,19 +145,23 @@ form.box,.box{background:var(--card);border-radius:16px;padding:14px;margin-top:
     <div class="acts" id="seedrow" hidden><button class="p" id="seedbtn">Startroute laden (20 stops)</button></div>
     <ol class="stops" id="stops"></ol>
     <h2>Eigen stop toevoegen</h2>
-    <form class="box" id="nsform">
-      <label for="ns-name">Naam van de plek</label>
-      <input id="ns-name" required placeholder="bijv. Ribadeo">
-      <label for="ns-loc">Locatie: plaatsnaam, of plak een Google Maps-link</label>
-      <input id="ns-loc" placeholder="bijv. Ribadeo, Galicië">
-      <div class="row2">
-        <div><label for="ns-after">Na stop</label><select id="ns-after"></select></div>
-        <div><label for="ns-nights">Nachten</label><input id="ns-nights" type="number" min="1" max="30" value="3" inputmode="numeric"></div>
-      </div>
-      <label for="ns-note">Waarom hier? (optioneel)</label>
-      <input id="ns-note">
-      <div class="acts"><button class="p" type="submit" id="ns-go">Stop toevoegen</button></div>
+    <form class="box" id="nsform" autocomplete="off">
+      <label for="ns-q">Zoek een plek</label>
+      <div class="ac"><input id="ns-q" type="search" required placeholder="Typ een plaats, strand of streek" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ns-ac" enterkeyhint="search"><ul id="ns-ac" role="listbox" hidden></ul></div>
+      <p class="small" style="margin:6px 0 0">Je kunt ook een Google Maps-link plakken. Daarna zoek ik campings en bezienswaardigheden, en waar de plek het best in de route past.</p>
+      <div class="acts"><button class="p" type="submit" id="ns-go">Zoek en vul aan</button></div>
       <div class="status" id="ns-status"></div>
+      <div id="ns-prev" hidden>
+        <div id="ns-info"></div>
+        <div class="row2">
+          <div><label for="ns-after">Na stop</label><select id="ns-after"></select></div>
+          <div><label for="ns-nights">Nachten</label><input id="ns-nights" type="number" min="1" max="30" value="3" inputmode="numeric"></div>
+        </div>
+        <p class="small" id="ns-pos"></p>
+        <label for="ns-note">Eigen notitie (optioneel)</label>
+        <input id="ns-note">
+        <div class="acts"><button class="p" type="button" id="ns-add">Toevoegen aan route</button><button type="button" id="ns-cancel">Annuleer</button></div>
+      </div>
     </form>
     <h2>Reisgenoten</h2>
     <div class="box">
@@ -182,6 +192,8 @@ form.box,.box{background:var(--card);border-radius:16px;padding:14px;margin-top:
     </div>
     <div class="note"><span id="d-why"></span></div>
     <div class="note"><strong id="d-bikelbl"></strong><span id="d-bike"></span></div>
+    <div class="acts" id="fillrow" hidden><button class="c" id="fillbtn">Campings en bezienswaardigheden zoeken</button></div>
+    <div class="status" id="fill-status"></div>
 
     <h2>Campings</h2>
     <ul class="list" id="d-camps"></ul>
@@ -357,6 +369,7 @@ function renderDt(){
   $('d-why').textContent=s.why||'';
   const b=num(s.bike)||2;$('d-bikelbl').textContent='Fietsen: '+(BIKE[b]||'');$('d-bike').textContent=s.bikeNote||'';
   const {camps,hls}=itemsOf(s);const mc=mainCamp(s);
+  $('fillrow').hidden=!(hasLL(s)&&!camps.length&&!hls.length);
   $('d-camps').innerHTML=camps.length?camps.map((c,i)=>campHtml(c,i,s,r)).join(''):'<li class="empty">Nog geen camping. Voeg er hieronder een toe.</li>';
   $('d-hls').innerHTML=hls.length?hls.map((h,i)=>{const km=h.km;
     const far=km!==null&&km>15;
@@ -376,7 +389,7 @@ function campHtml(c,i,s,r){
       ((ck.sources||[]).filter(x=>okUrl(x&&x.url)).slice(0,4).map(x=>'<div class="src"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title||x.url)+'</a></div>').join(''))+
       '<div class="small" style="margin-top:6px">Gecheckt op '+esc(ck.when||'')+' door Claude. Echte beschikbaarheid zie je alleen op de boekingssite.</div></div>';
   }
-  const book=okUrl(ck&&ck.url)?'<a href="'+esc(ck.url)+'" target="_blank" rel="noopener">Website / boeken</a>':'<a href="'+gs(c.name+' '+(s.area||s.name)+' reserveren')+'" target="_blank" rel="noopener">Zoek boekingssite</a>';
+  const book=okUrl(ck&&ck.url)?'<a href="'+esc(ck.url)+'" target="_blank" rel="noopener">Website / boeken</a>':okUrl(c.url)?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">Website</a>':'<a href="'+gs(c.name+' '+(s.area||s.name)+' reserveren')+'" target="_blank" rel="noopener">Zoek boekingssite</a>';
   return '<li class="item" id="it-c'+i+'"><div class="top"><span class="k cmp">▲</span><div><div class="nm">'+esc(c.name)+'</div>'+(c.own?'<div class="km">eigen plek</div>':'')+(c.note?'<p>'+esc(c.note)+'</p>':'')+'</div></div>'+
     '<div class="acts">'+(S.sample?'<button class="p" data-chk="'+i+'"'+(busy?' disabled':'')+'>'+(busy?'Bezig met checken…':ck?'Opnieuw checken':'Check reviews en beschikbaarheid')+'</button>':'')+
     '<a href="'+gmq(c.name+' '+(s.area||s.name))+'" target="_blank" rel="noopener">Google-reviews</a>'+book+(c.own?'<button data-delx="'+esc(c.id)+'">Verwijder</button>':'')+'</div>'+
@@ -397,7 +410,7 @@ function route(){
   if(!S.user)return;
   const h=decodeURIComponent(location.hash.slice(1));
   const s=S.stops.find(x=>x.id===h);
-  if(s){const changed=curId!==s.id;curId=s.id;$('ov').hidden=true;$('dt').hidden=false;if(changed){S.sugg=[];$('sg-status').textContent='';resetDel();scrollTo(0,0)}renderDt();}
+  if(s){const changed=curId!==s.id;curId=s.id;$('ov').hidden=true;$('dt').hidden=false;if(changed){S.sugg=[];$('sg-status').textContent='';resetDel()}renderDt();if(changed)scrollTo({top:0,behavior:'instant'});}
   else{curId=null;$('dt').hidden=true;$('ov').hidden=false;renderOv();}
 }
 function go(id){location.hash=id?'#'+id:'#route'}
@@ -500,17 +513,132 @@ $('xform').addEventListener('submit',async e=>{e.preventDefault();const s=cur();
     $('x-status').textContent=ll?name+' is toegevoegd.':name+' is toegevoegd, maar zonder punt op de kaart (locatie niet gevonden). Plak een Google Maps-link voor een exacte plek.';
     $('xform').reset();}catch(_){$('x-status').textContent='Opslaan lukte niet.'}
   $('x-go').disabled=false;});
-$('nsform').addEventListener('submit',async e=>{e.preventDefault();if(!S.db)return;
-  const name=$('ns-name').value.trim();if(!name)return;const loc=$('ns-loc').value.trim();
-  $('ns-go').disabled=true;$('ns-status').textContent='Locatie zoeken…';
-  let ll=null;try{ll=await geocode(name,loc,'Spanje, Portugal of Frankrijk')}catch(_){}
-  try{const id=await addStopAfter($('ns-after').value,{name,area:loc&&!parseLL(loc)?loc:'',country:'',nights:Math.min(30,Math.max(1,+$('ns-nights').value||3)),lat:ll?ll.lat:null,lng:ll?ll.lng:null,bike:2,why:$('ns-note').value.trim(),bikeNote:'',campings:[],highlights:[]});
-    $('ns-status').textContent=name+' is toegevoegd'+(ll?'.':', maar zonder locatie.');$('nsform').reset();setTimeout(()=>go(id),400);}
-  catch(_){$('ns-status').textContent='Opslaan lukte niet.'}
-  $('ns-go').disabled=false;});
 addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>{if(curId)drawDt();else drawOv()});ro.observe($('ovmap'));ro.observe($('dmap'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(curId)drawDt()});
+
+/* ---------- nieuwe stop: zoeken, aanvullen, plek in de route ---------- */
+const PKIND={city:'Stad',town:'Plaats',village:'Dorp',hamlet:'Gehucht',suburb:'Wijk',municipality:'Gemeente',beach:'Strand',camp_site:'Camping',island:'Eiland',bay:'Baai',national_park:'Natuurpark',nature_reserve:'Natuurgebied',peak:'Berg',attraction:'Bezienswaardigheid',locality:'Plek'};
+let NS=null,acT=null,acItems=[],acSel=-1,acSeq=0;
+const TYPEMAP={beach:'strand',zoo:'kinderen',aquarium:'kinderen',theme_park:'kinderen',water_park:'kinderen',museum:'cultuur',viewpoint:'natuur',attraction:'cultuur',castle:'cultuur',monument:'cultuur'};
+function bestSpots(p){
+  const out=[];
+  S.stops.forEach((a,i)=>{if(!hasLL(a))return;const b=S.stops[i+1];
+    const extra=b&&hasLL(b)?hav(a,p)+hav(p,b)-hav(a,b):hav(a,p);
+    out.push({id:a.id,i,extra:extra*1.3,a,b});});
+  return out.sort((x,y)=>x.extra-y.extra);
+}
+function posText(id){
+  if(!NS)return '';const all=bestSpots(NS);const me=all.find(x=>x.id===id);if(!me)return '';
+  const best=all[0];const tween=me.b?'tussen '+me.a.name+' en '+me.b.name:'na '+me.a.name+', als laatste stop';
+  let t=(me===best?'Beste plek: ':'Gekozen: ')+tween+' (± '+Math.round(me.extra)+' km omrijden).';
+  if(me===best&&all[1])t+=' Tweede optie: '+(all[1].b?'tussen '+all[1].a.name+' en '+all[1].b.name:'na '+all[1].a.name)+' (± '+Math.round(all[1].extra)+' km).';
+  else if(me!==best)t+=' Beste plek zou zijn: '+(best.b?'tussen '+best.a.name+' en '+best.b.name:'na '+best.a.name)+' (± '+Math.round(best.extra)+' km).';
+  return t;
+}
+async function acFetch(q){
+  const my=++acSeq;
+  try{
+    const r=await fetch('https://photon.komoot.io/api/?limit=6&lat=40.5&lon=-4&q='+encodeURIComponent(q)).then(x=>x.json());
+    if(my!==acSeq)return;
+    acItems=(r.features||[]).map(f=>{const p=f.properties||{},c=(f.geometry||{}).coordinates||[];
+      return {name:p.name||p.city||q,sub:[p.city&&p.city!==p.name?p.city:'',p.state||p.county,p.country].filter(Boolean).join(', '),lat:num(c[1]),lng:num(c[0]),area:[p.state||p.county].filter(Boolean).join(''),country:String(p.countrycode||'').toUpperCase(),kind:PKIND[p.osm_value]||''}}).filter(hasLL)
+      .filter((x,i,all)=>!all.slice(0,i).some(y=>y.name===x.name&&hav(x,y)<8));
+  }catch(_){acItems=[]}
+  acSel=-1;acShow();
+}
+function acShow(){
+  const ul=$('ns-ac');
+  if(!acItems.length){ul.hidden=true;$('ns-q').setAttribute('aria-expanded','false');return}
+  ul.innerHTML=acItems.map((x,i)=>'<li role="option" id="ac-'+i+'" data-ac="'+i+'" aria-selected="'+(i===acSel)+'">'+esc(x.name)+((x.kind||x.sub)?'<small>'+esc([x.kind,x.sub].filter(Boolean).join(' · '))+'</small>':'')+'</li>').join('');
+  ul.hidden=false;$('ns-q').setAttribute('aria-expanded','true');
+}
+const acHide=()=>{acItems=[];acShow()};
+async function claudeFill(name,p){
+  const q='Je bent een ervaren camperreis-adviseur. '+FAM+'\nZe willen een stop maken in of bij: "'+name+'"'+(hasLL(p)?' (ongeveer '+p.lat.toFixed(3)+', '+p.lng.toFixed(3)+')':'')+'. Geef alle informatie voor deze stop: 2 of 3 echt bestaande campings in de buurt die geschikt zijn voor een grote camper en kinderen, en 3 tot 5 bezienswaardigheden die bij voorkeur met de fiets bereikbaar zijn vanaf de camping. Geef ook aan hoe fietsvriendelijk de omgeving is.\n'+
+   'Antwoord in het Nederlands, alleen als JSON: {"name":string,"area":string,"country":"ES"|"PT"|"FR","lat":number,"lng":number,"nights":number,"bike":1|2|3,"why":string,"bikeNote":string,"campings":[{"name":string,"lat":number,"lng":number,"note":string}],"highlights":[{"name":string,"type":"strand"|"kinderen"|"natuur"|"stad"|"cultuur"|"fietsen"|"eten","lat":number,"lng":number,"note":string}]}';
+  const r=await S.sample.json(q,S.web?{webSearch:true}:{});
+  return cleanStop(r&&typeof r==='object'&&!Array.isArray(r)?r:{name});
+}
+async function osmFill(name,p){
+  const out={why:'',bike:2,bikeNote:'',campings:[],highlights:[]};
+  const L=p.lat,G=p.lng;
+  const oq='[out:json][timeout:25];(nwr["tourism"="camp_site"](around:12000,'+L+','+G+');nwr["tourism"~"^(attraction|museum|zoo|theme_park|viewpoint|aquarium)$"]["name"](around:14000,'+L+','+G+');nwr["natural"="beach"]["name"](around:10000,'+L+','+G+');nwr["leisure"="water_park"]["name"](around:14000,'+L+','+G+');nwr["historic"~"^(castle|monument)$"]["name"]["wikipedia"](around:12000,'+L+','+G+'););out center tags 250;';
+  const [ov,wk]=await Promise.all([
+    fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(oq)}).then(r=>r.json()).catch(()=>null),
+    fetch('https://nl.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name)).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  if(wk&&wk.extract&&wk.type!=='disambiguation')out.why=(wk.extract.match(/.+?[.!?](?=\s+[A-ZÀ-Ý]|\s*$)/g)||[wk.extract]).slice(0,2).join('').trim().slice(0,360);
+  const els=(ov&&ov.elements||[]).map(e=>({t:e.tags||{},lat:num(e.lat??(e.center||{}).lat),lng:num(e.lon??(e.center||{}).lon)})).filter(hasLL);
+  const camps=els.filter(e=>e.t.tourism==='camp_site'&&e.t.name&&!/xuvenil|juvenil|youth|scout|colonia|albergue|group_only/i.test(e.t.name+' '+(e.t.group_only==='yes'?'group_only':''))&&e.t.motorhome!=='no'&&e.t.caravans!=='no'&&e.t.backcountry!=='yes')
+    .map(e=>({e,d:hav(p,e)})).sort((a,b)=>a.d-b.d).slice(0,4);
+  out.campings=camps.map(({e,d})=>{const t=e.t,f=[];
+    if(t.stars)f.push(t.stars+' sterren');if(t.swimming_pool==='yes'||t.pool==='yes')f.push('zwembad');if(t.playground==='yes')f.push('speeltuin');
+    if(t.motorhome==='yes'||t.caravans==='yes')f.push('campers welkom');if(t.sanitary_dump_station==='yes')f.push('loosplaats');if(t.internet_access&&t.internet_access!=='no')f.push('wifi');
+    const url=[t.website,t['contact:website']].find(okUrl)||'';
+    return {id:slug(t.name),name:t.name.slice(0,80),lat:e.lat,lng:e.lng,url,note:'± '+(d*1.25).toFixed(1)+' km van het centrum'+(f.length?' · '+f.join(', '):'')+'. Gevonden via OpenStreetMap: check reviews en openingstijden.'}});
+  const base=out.campings[0]||p;
+  const seen=new Set();
+  out.highlights=els.filter(e=>e.t.tourism!=='camp_site'&&e.t.name).map(e=>{const t=e.t;const k=t.natural||t.leisure||t.historic||t.tourism;
+      return {e,type:TYPEMAP[k]||'cultuur',d:hav(base,e),score:(t.wikipedia||t.wikidata?0:6)+(k==='beach'?1:0)+hav(base,e)/3}})
+    .filter(x=>x.d<16).sort((a,b)=>a.score-b.score).filter(x=>{const n=x.e.t.name.toLowerCase();if(seen.has(n))return false;seen.add(n);return true}).slice(0,6)
+    .map(x=>({name:x.e.t.name.slice(0,80),type:x.type,lat:x.e.lat,lng:x.e.lng,note:(x.e.t.description||'').slice(0,200)}));
+  try{
+    const la=[],lo=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){la.push((base.lat+i*0.018).toFixed(4));lo.push((base.lng+j*0.024).toFixed(4))}
+    const el=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+la.join(',')+'&longitude='+lo.join(',')).then(r=>r.json());
+    const h=(el.elevation||[]).filter(v=>v>2);
+    if(h.length>4){h.sort((a,b)=>a-b);const rg=Math.round(h[Math.floor(h.length*.85)]-h[Math.floor(h.length*.15)]);
+      out.bike=rg<=40?3:rg<=120?2:1;
+      out.bikeNote='Binnen ongeveer 4 km rond de camping is het hoogteverschil ± '+rg+' m.'+(out.bike===1?' Een e-bike helpt, of kies korte ritjes.':'');}
+  }catch(_){}
+  if(!out.bikeNote)out.bikeNote='Hoe heuvelachtig het is, is nog niet bekend. Bekijk het hoogteprofiel met de knop Fietsroute.';
+  return out;
+}
+async function fillInfo(name,p){return S.sample?claudeFill(name,p):osmFill(name,p)}
+async function prepare(place){
+  $('ns-prev').hidden=true;$('ns-go').disabled=true;
+  $('ns-status').textContent=(S.sample?'Claude zoekt campings en bezienswaardigheden bij ':'Campings, bezienswaardigheden en hoogteverschil zoeken bij ')+place.name+'…';
+  let info={};try{info=await fillInfo(place.name,place)}catch(_){}
+  $('ns-go').disabled=false;
+  NS={name:place.name,area:place.area||info.area||'',country:place.country||info.country||'',lat:place.lat??info.lat,lng:place.lng??info.lng,
+    nights:num(info.nights)||3,bike:info.bike||2,why:info.why||'',bikeNote:info.bikeNote||'',campings:info.campings||[],highlights:info.highlights||[]};
+  if(!hasLL(NS)){$('ns-status').textContent='Ik kan '+place.name+' niet op de kaart vinden. Kies een plek uit de lijst, of plak een Google Maps-link.';NS=null;return}
+  $('ns-status').textContent='';
+  $('ns-info').innerHTML='<h3>'+esc(NS.name)+'</h3><div class="small">'+esc([NS.area,{ES:'Spanje',PT:'Portugal',FR:'Frankrijk'}[NS.country]].filter(Boolean).join(' · '))+'</div>'+
+    (NS.why?'<p>'+esc(NS.why)+'</p>':'')+'<p class="small">Fietsen: '+esc(BIKE[NS.bike]||'')+'. '+esc(NS.bikeNote)+'</p>'+
+    '<p><b>Campings ('+NS.campings.length+')</b><br>'+(NS.campings.length?NS.campings.map(c=>esc(c.name)).join('<br>'):'<span class="small">Geen gevonden. Voeg er later zelf een toe.</span>')+'</p>'+
+    '<p><b>Bezienswaardigheden ('+NS.highlights.length+')</b><br>'+(NS.highlights.length?NS.highlights.map(h=>esc(h.name)+' <span class="small">· '+esc(TYPES[h.type]||'')+'</span>').join('<br>'):'<span class="small">Geen gevonden.</span>')+'</p>';
+  const best=bestSpots(NS)[0];if(best)$('ns-after').value=best.id;
+  $('ns-nights').value=NS.nights;$('ns-pos').textContent=posText($('ns-after').value);
+  $('ns-prev').hidden=false;$('ns-prev').scrollIntoView({block:'nearest'});
+}
+$('ns-q').addEventListener('input',e=>{clearTimeout(acT);const q=e.target.value.trim();
+  if(q.length<2||parseLL(q)){acSeq++;acHide();return}acT=setTimeout(()=>acFetch(q),250)});
+$('ns-q').addEventListener('keydown',e=>{if(!acItems.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();acSel=(acSel+(e.key==='ArrowDown'?1:-1)+acItems.length)%acItems.length;acShow();$('ns-q').setAttribute('aria-activedescendant','ac-'+acSel)}
+  else if(e.key==='Escape')acHide();});
+$('ns-q').addEventListener('blur',()=>setTimeout(acHide,200));
+$('ns-ac').addEventListener('pointerdown',e=>{const li=e.target.closest('[data-ac]');if(!li)return;e.preventDefault();const x=acItems[+li.dataset.ac];if(!x)return;$('ns-q').value=x.name;acHide();prepare(x)});
+$('nsform').addEventListener('submit',async e=>{e.preventDefault();const q=$('ns-q').value.trim();if(!q)return;
+  if(acItems.length){const x=acItems[Math.max(0,acSel)];$('ns-q').value=x.name;acHide();return prepare(x)}
+  const ll=parseLL(q);
+  if(ll){let name='Nieuwe plek';try{const r=await fetch('https://photon.komoot.io/reverse?lat='+ll.lat+'&lon='+ll.lng).then(x=>x.json());const p=r.features[0].properties;name=p.city||p.name||name}catch(_){}
+    $('ns-q').value=name;return prepare({name,...ll})}
+  $('ns-status').textContent='Plek zoeken…';let g=null;try{g=await geocode(q,'','Spanje, Portugal of Frankrijk')}catch(_){}
+  prepare({name:q,...(g||{})});});
+$('ns-after').addEventListener('change',()=>{$('ns-pos').textContent=posText($('ns-after').value)});
+$('ns-cancel').onclick=()=>{NS=null;$('ns-prev').hidden=true;$('nsform').reset()};
+$('ns-add').onclick=async()=>{if(!NS||!S.db)return;$('ns-add').disabled=true;
+  const note=$('ns-note').value.trim();
+  try{const id=await addStopAfter($('ns-after').value,{...NS,nights:Math.min(30,Math.max(1,+$('ns-nights').value||3)),why:[NS.why,note].filter(Boolean).join(' ')});
+    $('ns-status').textContent=NS.name+' staat in de route.';NS=null;$('ns-prev').hidden=true;$('nsform').reset();setTimeout(()=>go(id),300)}
+  catch(_){$('ns-status').textContent='Opslaan lukte niet.'}
+  $('ns-add').disabled=false};
+$('fillbtn').onclick=async()=>{const s=cur();if(!s||!hasLL(s)||!S.db)return;$('fillbtn').disabled=true;$('fill-status').textContent='Zoeken…';
+  try{const i=await fillInfo(s.name,s);
+    await S.db.doc('stops/'+s.id).update({area:s.area||i.area||'',country:s.country||i.country||'',why:s.why||i.why||'',bike:i.bike||2,bikeNote:s.bikeNote||i.bikeNote||'',campings:i.campings||[],highlights:i.highlights||[]});
+    $('fill-status').textContent=(i.campings||[]).length+' campings en '+(i.highlights||[]).length+' bezienswaardigheden toegevoegd.'}
+  catch(_){$('fill-status').textContent='Dat lukte niet. Probeer het later opnieuw.'}
+  $('fillbtn').disabled=false};
 
 /* ---------- boot ---------- */
 renderOv();
