@@ -153,7 +153,7 @@ a.nm{display:inline;color:inherit;text-decoration:underline;text-decoration-colo
   </section>
   <div class="wrap">
     <div class="status" id="ovstatus">Route laden…</div>
-    <div class="acts" id="seedrow" hidden><button class="p" id="seedbtn">Startroute laden (20 stops)</button></div>
+    <div class="acts" id="seedrow" hidden><button class="p" id="seedbtn">Startroute toevoegen (20 stops)</button></div>
     <ol class="stops" id="stops"></ol>
     <h2>Eigen stop toevoegen</h2>
     <form class="box" id="nsform" autocomplete="off">
@@ -733,20 +733,20 @@ else{
       S.checks=v.checks||{};
       const ts=v.trip&&v.trip.main&&v.trip.main.start;if(/^\d{4}-\d\d-\d\d$/.test(ts||''))S.start=ts;
       $('ovstatus').textContent=S.stops.length?'':'Nog geen stops. Laad de startroute, of voeg hieronder je eerste stop toe.';
-      $('seedrow').hidden=!!S.stops.length;
+      const seeded=!!(v.trip&&v.trip.main&&v.trip.main.seeded);$('seedrow').hidden=seeded;
       render();
-      /* Lege route: de startroute één keer automatisch laden */
-      if(!S.stops.length&&!(v.trip&&v.trip.main&&v.trip.main.seeded)&&!S.seeding){S.seeding=true;$('ovstatus').textContent='Startroute laden…';$('seedbtn').click()}
+      /* Startroute één keer automatisch toevoegen; eigen stops blijven staan */
+      if(!seeded&&!S.seeding){S.seeding=true;$('ovstatus').textContent='Startroute laden…';$('seedbtn').click()}
     },e=>{clearTimeout(tm);$('ov').hidden=true;$('dt').hidden=true;$('login').hidden=false;$('loginbtn').hidden=true;
       $('login-msg').textContent=u.email+' heeft (nog) geen toegang tot deze route. Vraag de eigenaar om dit e-mailadres toe te voegen als reisgenoot, of log uit en kies een ander account.'});
     const leden=rt.ref('camperLeden');refs.push(leden);
     leden.on('value',s=>{const v=s.val()||{};const l=Object.entries(v).map(([k,d])=>({k,email:d&&d.email||k.replace(/,/g,'.')}));
       $('leden').innerHTML=l.length?l.map(x=>'<li><span>'+esc(x.email)+'</span><button data-rmlid="'+esc(x.k)+'">Verwijder</button></li>').join(''):'<li><span class="small">Nog geen reisgenoten. Alleen de eigenaar heeft toegang.</span></li>'},()=>{});
   });
-  $('seedbtn').onclick=async()=>{if(S.stops.length)return;$('seedbtn').disabled=true;
+  $('seedbtn').onclick=async()=>{$('seedbtn').disabled=true;
     try{const seed=await fetch('seed-stops.json',{cache:'no-store'}).then(r=>r.json());const up={};
-      for(const s of seed){const {id,...d}=s;up['stops/'+id]=d}
-      up['trip/main/start']=S.start;up['trip/main/seeded']=true;await rt.ref('camper').update(clean(up));}
+      const have=new Set(S.stops.map(x=>x.id));for(const s of seed){const {id,...d}=s;if(!have.has(id))up['stops/'+id]=d}
+      if(!S.stops.length)up['trip/main/start']=S.start;up['trip/main/seeded']=true;await rt.ref('camper').update(clean(up));}
     catch(e){$('ovstatus').textContent='Laden lukte niet'+(e&&e.message?': '+e.message:'')}
     $('seedbtn').disabled=false};
   $('lidform').addEventListener('submit',async e=>{e.preventDefault();const em=$('lid-email').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return;
