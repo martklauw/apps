@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#1b4fa0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c1524);--card:light-dark(#f3f6fb,#14213a);--ink:light-dark(#0f1a2c,#eef3fb);--mute:light-dark(#54627a,#9fb0c9);
@@ -38,7 +40,7 @@ input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);bo
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px))}
 .mapbox{position:relative;background:var(--sea);height:min(48vh,440px);min-height:260px}
-.mapbox svg{display:block;width:100%;height:100%;touch-action:manipulation}
+.mapbox>svg{display:block;width:100%;height:100%;touch-action:manipulation}
 .hero{background:var(--cobg);color:#fff;padding:18px 0 22px}
 .hero .wrap{padding-bottom:0}
 .hero p{margin:6px 0 0;color:#d9e5fb}
@@ -83,7 +85,7 @@ ol.stops{list-style:none;margin:18px 0 0;padding:0}
 .item .km{font-size:13px;color:var(--mute)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .acts a,.acts button{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:500;color:var(--ink)}
-.acts button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.acts button.p,.acts a.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .chk{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
 .chk .score{font-size:24px;font-weight:700;color:var(--co)}
 .chk dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;margin:8px 0 0}
@@ -105,7 +107,16 @@ form.box,.box{background:var(--card);border-radius:16px;padding:14px;margin-top:
 .status{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.2em}
 .empty{padding:28px 0;color:var(--mute)}
 .dz{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
-.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;pointer-events:none;max-width:calc(100% - 150px)}
+.lmap{position:absolute;inset:0;z-index:0;background:var(--sea)}
+.mk{background:none;border:0}
+.mk span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px/1 Rubik,system-ui,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.mk-h span,.mk-s span{background:#1b4fa0}.mk-c span{background:#ff5a36;font-size:18px}.mk-c2 span{background:#ff5a36;opacity:.6;font-size:10px}
+.leaflet-popup-content{font:14px/1.4 Rubik,system-ui,sans-serif;margin:10px 14px}.leaflet-popup-content a{color:#1b4fa0;font-weight:600}
+.pp{margin-top:6px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid #dbe3ef;background:#f3f6fb;color:#0f1a2c;font:500 13px Rubik,system-ui,sans-serif}
+a.nm{display:inline;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}a.nm:hover{text-decoration-color:var(--co)}
+.badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;font-weight:600;vertical-align:2px}
+.item p a{color:var(--co)}
 .legend span{font-size:12px;background:var(--bg);border-radius:99px;padding:3px 9px;opacity:.92}
 .ac{position:relative}
 #ns-ac{position:absolute;left:0;right:0;top:100%;z-index:10;background:var(--bg);border:1px solid var(--line);border-radius:12px;list-style:none;margin:4px 0 0;padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.18);max-height:340px;overflow:auto}
@@ -182,7 +193,7 @@ form.box,.box{background:var(--card);border-radius:16px;padding:14px;margin-top:
     <button id="next" aria-label="Volgende stop">→</button>
   </div>
   <div class="mapbox"><svg id="dmap" role="img" aria-label="Kaart van deze stop"></svg>
-    <div class="legend"><span>▲ camping</span><span>● highlight</span><span>ringen: 5 en 10 km fietsen</span></div></div>
+    <div class="legend"><span>⛺ gekozen camping</span><span>● highlight</span><span>ringen: 5 en 10 km fietsen</span></div></div>
   <div class="wrap">
     <div class="dhead">
       <div class="small" id="d-dates"></div>
@@ -266,10 +277,16 @@ function plan(){
   });
 }
 const hrs=h=>{const m=Math.round(h*60/10)*10;return Math.floor(m/60)+' u '+String(m%60).padStart(2,'0')};
-function mainCamp(s){return (s.campings||[]).find(hasLL)||(hasLL(s)?s:null)}
+const campKey=(c,i)=>String(c.id||c.name||('c-'+i));
+function allCamps(s){const ex=S.extras.filter(x=>x.stop===s.id&&x.kind==='camping');return [...(s.campings||[]).map(c=>({...c,own:false})),...ex.map(x=>({...x,own:true}))]}
+function chosenIdx(s,camps){camps=camps||allCamps(s);let i=s.chosen?camps.findIndex((c,j)=>campKey(c,j)===s.chosen&&hasLL(c)):-1;if(i<0)i=camps.findIndex(hasLL);return i}
+function mainCamp(s){const c=allCamps(s);const i=chosenIdx(s,c);return i>=0?c[i]:(hasLL(s)?s:null)}
+const hlUrl=(h,s)=>okUrl(h.url)?h.url:gs(h.name+' '+(s.area||s.name));
+const campUrl=(c,s)=>okUrl(c.url)?c.url:gmq(c.name+' '+(s.area||s.name));
+const linkify=t=>esc(t).replace(/https:\/\/[^\s<]+[^\s<.,;:!?)]/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u.replace(/^https:\/\/(www\.)?/,'').slice(0,40)+'</a>');
 function itemsOf(s){
   const ex=S.extras.filter(x=>x.stop===s.id);
-  const camps=[...(s.campings||[]).map(c=>({...c,own:false})),...ex.filter(x=>x.kind==='camping').map(x=>({...x,own:true}))];
+  const camps=allCamps(s);
   const mc=mainCamp(s);
   const hls=[...(s.highlights||[]).map(h=>({...h,own:false})),...ex.filter(x=>x.kind!=='camping').map(x=>({...x,own:true}))]
     .map(h=>({...h,km:mc&&hasLL(h)?hav(mc,h)*1.25:null})).sort((a,b)=>(a.km??999)-(b.km??999));
@@ -311,7 +328,7 @@ function land(f){
 function txt(x,y,t,f,o={}){
   return '<text x="'+x+'" y="'+y+'" font-size="'+((o.size||12)*f.k)+'" font-weight="'+(o.w||500)+'" text-anchor="'+(o.a||'middle')+'" dominant-baseline="'+(o.b||'central')+'" fill="'+(o.fill||'var(--ink)')+'"'+(o.halo===false?'':' stroke="var(--land)" stroke-width="'+(3*f.k)+'" paint-order="stroke"')+'>'+esc(t)+'</text>';
 }
-function drawOv(){
+function drawOvSvg(){
   const svg=$('ovmap');const P=plan();const pts=P.map(r=>r.s).filter(hasLL);
   const f=frame(svg,pts.length?pts:[],1);
   svg.setAttribute('viewBox',f.x+' '+f.y+' '+f.W+' '+f.H);
@@ -322,7 +339,7 @@ function drawOv(){
   svg.innerHTML='<rect x="'+f.x+'" y="'+f.y+'" width="'+f.W+'" height="'+f.H+'" fill="var(--sea)"/>'+land(f)+
     '<path d="'+line+'" fill="none" stroke="var(--acc)" stroke-width="'+(3*f.k)+'" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+(7*f.k)+' '+(5*f.k)+'"/>'+dots;
 }
-function drawDt(){
+function drawDtSvg(){
   const s=cur();if(!s)return;const svg=$('dmap');const {camps,hls}=itemsOf(s);const mc=mainCamp(s);
   const pts=[...camps,...hls].filter(hasLL);if(mc)pts.push(mc);
   const f=frame(svg,pts,0.09);
@@ -335,6 +352,41 @@ function drawDt(){
   camps.forEach((c,i)=>{if(!hasLL(c))return;const x=c.lng,y=my(c.lat),a=11*f.k;
     g+='<g class="pt" data-k="c'+i+'" style="cursor:pointer"><path d="M'+x+' '+(y-a)+'L'+(x+a)+' '+(y+a*.8)+'L'+(x-a)+' '+(y+a*.8)+'Z" fill="var(--acc)" stroke="var(--land)" stroke-width="'+(2*f.k)+'" stroke-linejoin="round"/>'+txt(x,y+a*.8+10*f.k,short(c.name),f,{size:12,w:600})+'<circle cx="'+x+'" cy="'+y+'" r="'+(20*f.k)+'" fill="transparent"/></g>';});
   svg.innerHTML='<rect x="'+f.x+'" y="'+f.y+'" width="'+f.W+'" height="'+f.H+'" fill="var(--sea)"/>'+land(f)+g;
+}
+/* ---------- OpenStreetMap-kaart (Leaflet); svg blijft als terugval ---------- */
+const LM={};
+function lmap(id,svgId){
+  if(!window.L)return null;if(LM[id])return LM[id];
+  const svg=$(svgId),box=svg.parentNode,el=document.createElement('div');el.id=id;el.className='lmap';box.insertBefore(el,box.firstChild);svg.style.display='none';
+  const m=L.map(el,{scrollWheelZoom:false,zoomSnap:.5});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
+  m.on('popupopen',e=>{const b=e.popup.getElement().querySelector('[data-k]');if(b)b.onclick=()=>{m.closePopup();showItem(b.dataset.k)}});
+  return LM[id]={m,g:L.layerGroup().addTo(m),sig:''};
+}
+const mkIcon=(cls,html,sz)=>L.divIcon({className:'mk '+cls,html:'<span>'+html+'</span>',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],popupAnchor:[0,-sz/2]});
+function fit(o,pts,sig){o.m.invalidateSize();if(o.sig===sig)return;o.sig=sig;
+  if(pts.length>1)o.m.fitBounds(pts,{padding:[34,34],maxZoom:14});else if(pts.length)o.m.setView(pts[0],12);else o.m.setView([42,-4],5)}
+function showItem(k){const el=$('it-'+k);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600)}}
+function drawOv(){
+  const o=lmap('ovmapL','ovmap');if(!o)return drawOvSvg();
+  const P=plan();o.g.clearLayers();const pts=P.map(r=>r.s).filter(hasLL).map(s=>[s.lat,s.lng]);
+  if(pts.length>1)L.polyline(pts,{color:'#ff5a36',weight:3,opacity:.9,dashArray:'8 6'}).addTo(o.g);
+  P.forEach(r=>{if(!hasLL(r.s))return;L.marker([r.s.lat,r.s.lng],{icon:mkIcon('mk-s',r.i+1,26),title:r.s.name,keyboard:true}).on('click',()=>go(r.s.id)).addTo(o.g)});
+  fit(o,pts,'ov|'+pts.join(';'));
+}
+function drawDt(){
+  const s=cur();if(!s)return;const o=lmap('dmapL','dmap');if(!o)return drawDtSvg();
+  const {camps,hls}=itemsOf(s);const ci=chosenIdx(s,camps);const mc=mainCamp(s);o.g.clearLayers();const pts=[];
+  if(mc){[5,10].forEach(km=>L.circle([mc.lat,mc.lng],{radius:km/1.25*1000,color:'#1b4fa0',weight:1.5,dashArray:'6 5',fill:km===5,fillOpacity:.06,interactive:false}).addTo(o.g));pts.push([mc.lat,mc.lng])}
+  const pop=(name,url,sub,k)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(name)+' ↗</a>'+(sub?'<br><span>'+esc(sub)+'</span>':'')+'<br><button class="pp" data-k="'+k+'">Meer info</button>';
+  camps.forEach((c,i)=>{if(!hasLL(c))return;const sel=i===ci;
+    L.marker([c.lat,c.lng],{icon:sel?mkIcon('mk-c','⛺',36):mkIcon('mk-c2','▲',20),zIndexOffset:sel?1000:-100,title:c.name})
+      .bindPopup(pop(c.name,campUrl(c,s),sel?'Gekozen camping':'Andere camping','c'+i)).addTo(o.g)});
+  hls.forEach((h,i)=>{if(!hasLL(h))return;pts.push([h.lat,h.lng]);
+    L.marker([h.lat,h.lng],{icon:mkIcon('mk-h',i+1,26),title:h.name})
+      .bindPopup(pop(h.name,hlUrl(h,s),(TYPES[h.type]||'Highlight')+(h.km!=null?' · ± '+(h.km<10?h.km.toFixed(1):Math.round(h.km))+' km':''),'h'+i)).addTo(o.g)});
+  if(!pts.length&&hasLL(s))pts.push([s.lat,s.lng]);
+  fit(o,pts,s.id+'|'+pts.join(';'));
 }
 const short=t=>{t=String(t||'');return t.length>24?t.slice(0,22)+'…':t};
 const light=()=>{const t=document.documentElement.dataset.theme;return t?t==='light':!matchMedia('(prefers-color-scheme: dark)').matches};
@@ -373,7 +425,7 @@ function renderDt(){
   $('d-camps').innerHTML=camps.length?camps.map((c,i)=>campHtml(c,i,s,r)).join(''):'<li class="empty">Nog geen camping. Voeg er hieronder een toe.</li>';
   $('d-hls').innerHTML=hls.length?hls.map((h,i)=>{const km=h.km;
     const far=km!==null&&km>15;
-    return '<li class="item" id="it-h'+i+'"><div class="top"><span class="k">'+(i+1)+'</span><div><div class="nm">'+esc(h.name)+'</div><div class="km">'+esc(TYPES[h.type]||'Highlight')+(km!==null?' · ± '+(km<10?km.toFixed(1):Math.round(km))+' km'+(far?' · met camper of OV':' · ± '+Math.max(5,Math.round(km/13*60/5)*5)+' min fietsen'):'')+(h.own?' · eigen plek':'')+'</div>'+(h.note?'<p>'+esc(h.note)+'</p>':'')+'</div></div><div class="acts">'+
+    return '<li class="item" id="it-h'+i+'"><div class="top"><span class="k">'+(i+1)+'</span><div><a class="nm" href="'+esc(hlUrl(h,s))+'" target="_blank" rel="noopener">'+esc(h.name)+' ↗</a><div class="km">'+esc(TYPES[h.type]||'Highlight')+(km!==null?' · ± '+(km<10?km.toFixed(1):Math.round(km))+' km'+(far?' · met camper of OV':' · ± '+Math.max(5,Math.round(km/13*60/5)*5)+' min fietsen'):'')+(h.own?' · eigen plek':'')+'</div>'+(h.note?'<p>'+linkify(h.note)+'</p>':'')+'</div></div><div class="acts">'+
       (hasLL(h)?'<a href="'+gm(h)+'" target="_blank" rel="noopener">Kaart</a>':'')+(hasLL(h)&&mc&&!far?'<a href="'+gbike(mc,h)+'" target="_blank" rel="noopener">Fietsroute</a>':'')+(h.own?'<button data-delx="'+esc(h.id)+'">Verwijder</button>':'')+'</div></li>';}).join(''):'<li class="empty">Nog geen highlights.</li>';
   renderSugg();
   drawDt();
@@ -389,10 +441,14 @@ function campHtml(c,i,s,r){
       ((ck.sources||[]).filter(x=>okUrl(x&&x.url)).slice(0,4).map(x=>'<div class="src"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title||x.url)+'</a></div>').join(''))+
       '<div class="small" style="margin-top:6px">Gecheckt op '+esc(ck.when||'')+' door Claude. Echte beschikbaarheid zie je alleen op de boekingssite.</div></div>';
   }
+  const ci=chosenIdx(s),sel=i===ci,key2=campKey(c,i);
+  const dd=d=>d.toLocaleDateString('nl-NL',{day:'numeric',month:'long'});
+  const avail=okUrl(ck&&ck.url)?ck.url:okUrl(c.url)?c.url:gs(c.name+' '+(s.area||s.name)+' camping beschikbaarheid '+dd(r.from)+' '+dd(r.to)+' '+r.from.getFullYear());
   const book=okUrl(ck&&ck.url)?'<a href="'+esc(ck.url)+'" target="_blank" rel="noopener">Website / boeken</a>':okUrl(c.url)?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">Website</a>':'<a href="'+gs(c.name+' '+(s.area||s.name)+' reserveren')+'" target="_blank" rel="noopener">Zoek boekingssite</a>';
-  return '<li class="item" id="it-c'+i+'"><div class="top"><span class="k cmp">▲</span><div><div class="nm">'+esc(c.name)+'</div>'+(c.own?'<div class="km">eigen plek</div>':'')+(c.note?'<p>'+esc(c.note)+'</p>':'')+'</div></div>'+
+  return '<li class="item" id="it-c'+i+'"><div class="top"><span class="k cmp">▲</span><div><a class="nm" href="'+esc(campUrl(c,s))+'" target="_blank" rel="noopener">'+esc(c.name)+' ↗</a>'+(sel?'<span class="badge">Gekozen</span>':'')+(c.own?'<div class="km">eigen plek</div>':'')+(c.note?'<p>'+linkify(c.note)+'</p>':'')+'</div></div>'+
     '<div class="acts">'+(S.sample?'<button class="p" data-chk="'+i+'"'+(busy?' disabled':'')+'>'+(busy?'Bezig met checken…':ck?'Opnieuw checken':'Check reviews en beschikbaarheid')+'</button>':'')+
-    '<a href="'+gmq(c.name+' '+(s.area||s.name))+'" target="_blank" rel="noopener">Google-reviews</a>'+book+(c.own?'<button data-delx="'+esc(c.id)+'">Verwijder</button>':'')+'</div>'+
+    (S.sample?'':'<a class="p" href="'+esc(avail)+'" target="_blank" rel="noopener">Check beschikbaarheid</a>')+
+    '<a href="'+gmq(c.name+' '+(s.area||s.name))+'" target="_blank" rel="noopener">Reviews (Google)</a>'+(sel||!hasLL(c)?'':'<button data-pick="'+esc(key2)+'">Kies deze camping</button>')+(S.sample?book:'')+(c.own?'<button data-delx="'+esc(c.id)+'">Verwijder</button>':'')+'</div>'+
     (busy&&typeof busy==='string'?'<div class="status">'+esc(busy)+'</div>':'')+chk+'</li>';
 }
 function renderSugg(){
@@ -467,7 +523,7 @@ async function suggest(){
   $('sg-go').disabled=false;renderSugg();
 }
 function cleanStop(g){
-  const pt=p=>({name:str(p.name,80),lat:num(p.lat),lng:num(p.lng),note:str(p.note,300),type:TYPES[p.type]?p.type:'anders'});
+  const pt=p=>({name:str(p.name,80),lat:num(p.lat),lng:num(p.lng),note:str(p.note,300),type:TYPES[p.type]?p.type:'anders',url:okUrl(p.url)?str(p.url,300):''});
   return {name:str(g.name,60),area:str(g.area,80),country:['ES','PT','FR'].includes(g.country)?g.country:'',lat:num(g.lat),lng:num(g.lng),nights:Math.min(14,Math.max(1,Math.round(num(g.nights)||3))),bike:[1,2,3].includes(+g.bike)?+g.bike:2,why:str(g.why,400),bikeNote:str(g.bikeNote,300),
     campings:(Array.isArray(g.campings)?g.campings:[]).slice(0,3).map(c=>({...pt(c),id:slug(c.name||'camping')})).map(({type,...c})=>c),
     highlights:(Array.isArray(g.highlights)?g.highlights:[]).slice(0,5).map(pt)};
@@ -483,11 +539,12 @@ async function addStopAfter(afterId,data){
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-id],[data-chk],[data-addsg],[data-delx],.pt');if(!t)return;
+  const t=e.target.closest('[data-id],[data-chk],[data-addsg],[data-delx],[data-pick],.pt');if(!t)return;
   if(t.dataset.id)go(t.dataset.id);
   else if(t.dataset.chk)check(+t.dataset.chk);
   else if(t.dataset.addsg){const g=S.sugg[+t.dataset.addsg];if(!g||!S.db)return;t.disabled=true;
     addStopAfter(curId,(({added,...x})=>x)(g)).then(()=>{g.added=true;renderSugg();$('sg-status').textContent=g.name+' staat nu in de route, na deze stop.'}).catch(()=>{t.disabled=false;$('sg-status').textContent='Opslaan lukte niet.'})}
+  else if(t.dataset.pick){const s=cur();if(!s||!S.db)return;s.chosen=t.dataset.pick;renderDt();S.db.doc('stops/'+s.id).update({chosen:t.dataset.pick}).catch(()=>{})}
   else if(t.dataset.delx){if(S.db)S.db.doc('extras/'+t.dataset.delx).delete().catch(()=>{})}
   else if(t.dataset.k){const el=$('it-'+t.dataset.k);if(el){el.scrollIntoView({block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600)}}
 });
@@ -514,8 +571,8 @@ $('xform').addEventListener('submit',async e=>{e.preventDefault();const s=cur();
     $('xform').reset();}catch(_){$('x-status').textContent='Opslaan lukte niet.'}
   $('x-go').disabled=false;});
 addEventListener('hashchange',route);
-const ro=new ResizeObserver(()=>{if(curId)drawDt();else drawOv()});ro.observe($('ovmap'));ro.observe($('dmap'));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(curId)drawDt()});
+const ro=new ResizeObserver(()=>{const o=LM[curId?'dmapL':'ovmapL'];if(o)o.m.invalidateSize();else if(curId)drawDt();else drawOv()});ro.observe($('ovmap').parentNode);ro.observe($('dmap').parentNode);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(curId&&!LM.dmapL)drawDt()});
 
 /* ---------- nieuwe stop: zoeken, aanvullen, plek in de route ---------- */
 const PKIND={city:'Stad',town:'Plaats',village:'Dorp',hamlet:'Gehucht',suburb:'Wijk',municipality:'Gemeente',beach:'Strand',camp_site:'Camping',island:'Eiland',bay:'Baai',national_park:'Natuurpark',nature_reserve:'Natuurgebied',peak:'Berg',attraction:'Bezienswaardigheid',locality:'Plek'};
@@ -581,7 +638,7 @@ async function osmFill(name,p){
   out.highlights=els.filter(e=>e.t.tourism!=='camp_site'&&e.t.name).map(e=>{const t=e.t;const k=t.natural||t.leisure||t.historic||t.tourism;
       return {e,type:TYPEMAP[k]||'cultuur',d:hav(base,e),score:(t.wikipedia||t.wikidata?0:6)+(k==='beach'?1:0)+hav(base,e)/3}})
     .filter(x=>x.d<16).sort((a,b)=>a.score-b.score).filter(x=>{const n=x.e.t.name.toLowerCase();if(seen.has(n))return false;seen.add(n);return true}).slice(0,6)
-    .map(x=>({name:x.e.t.name.slice(0,80),type:x.type,lat:x.e.lat,lng:x.e.lng,note:(x.e.t.description||'').slice(0,200)}));
+    .map(x=>{const t=x.e.t,w=/^([a-z]{2,3}):(.+)$/.exec(t.wikipedia||'');return {name:t.name.slice(0,80),type:x.type,lat:x.e.lat,lng:x.e.lng,note:(t.description||'').slice(0,200),url:[t.website,t['contact:website']].find(okUrl)||(w?'https://'+w[1]+'.wikipedia.org/wiki/'+encodeURIComponent(w[2].replace(/ /g,'_')):'')}});
   try{
     const la=[],lo=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){la.push((base.lat+i*0.018).toFixed(4));lo.push((base.lng+j*0.024).toFixed(4))}
     const el=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+la.join(',')+'&longitude='+lo.join(',')).then(r=>r.json());
@@ -678,6 +735,8 @@ else{
       $('ovstatus').textContent=S.stops.length?'':'Nog geen stops. Laad de startroute, of voeg hieronder je eerste stop toe.';
       $('seedrow').hidden=!!S.stops.length;
       render();
+      /* Lege route: de startroute één keer automatisch laden */
+      if(!S.stops.length&&!(v.trip&&v.trip.main&&v.trip.main.seeded)&&!S.seeding){S.seeding=true;$('ovstatus').textContent='Startroute laden…';$('seedbtn').click()}
     },e=>{clearTimeout(tm);$('ov').hidden=true;$('dt').hidden=true;$('login').hidden=false;$('loginbtn').hidden=true;
       $('login-msg').textContent=u.email+' heeft (nog) geen toegang tot deze route. Vraag de eigenaar om dit e-mailadres toe te voegen als reisgenoot, of log uit en kies een ander account.'});
     const leden=rt.ref('camperLeden');refs.push(leden);
@@ -687,7 +746,7 @@ else{
   $('seedbtn').onclick=async()=>{if(S.stops.length)return;$('seedbtn').disabled=true;
     try{const seed=await fetch('seed-stops.json',{cache:'no-store'}).then(r=>r.json());const up={};
       for(const s of seed){const {id,...d}=s;up['stops/'+id]=d}
-      up['trip/main/start']=S.start;await rt.ref('camper').update(clean(up));}
+      up['trip/main/start']=S.start;up['trip/main/seeded']=true;await rt.ref('camper').update(clean(up));}
     catch(e){$('ovstatus').textContent='Laden lukte niet'+(e&&e.message?': '+e.message:'')}
     $('seedbtn').disabled=false};
   $('lidform').addEventListener('submit',async e=>{e.preventDefault();const em=$('lid-email').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return;
