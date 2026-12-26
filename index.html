@@ -1,49 +1,34 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Padel Toernooi</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amaranth:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=15">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14213d">
+<title>Apps</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f4f6fa; --card:#fff; --ink:#14213d; --muted:#5b6478; --line:#dde2ec; --accent:#e85d3f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10172a; --card:#1a2338; --ink:#eef1f7; --muted:#9aa5bd; --line:#2b3650; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:560px; margin:0 auto; padding:48px 20px; }
+  h1 { font-size:28px; margin:0 0 24px; }
+  a.app { display:flex; gap:16px; align-items:center; padding:18px 20px; margin-bottom:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; color:inherit; text-decoration:none; }
+  a.app:hover, a.app:focus-visible { border-color:var(--accent); outline:none; }
+  .ico { font-size:30px; line-height:1; }
+  .t { font-weight:600; font-size:18px; }
+  .d { color:var(--muted); font-size:14px; }
+</style>
+<script>
+  /* Oude padellinks met ?beamer of #tab doorsturen naar de padelapp */
+  if (location.search || location.hash) location.replace('padel/' + location.search + location.hash);
+</script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><img src="img/boor-logo.png" alt="BOOR – kwaliteit in onderwijs"><span class="brand-title" id="brandName">Padel Toernooi</span></div>
-    <nav class="tabs">
-      <button data-tab="config">Configuratie</button>
-      <button data-tab="results">Schema</button>
-      <button data-tab="standings">Tussenstand</button>
-    </nav>
-    <div class="cloud" id="cloudBar"></div>
-    <div class="top-actions">
-      <div class="export-wrap">
-        <button class="btn ghost small" id="btnExport" aria-haspopup="true">Exporteer ▾</button>
-        <div class="export-menu" id="exportMenu" hidden>
-          <button data-export="pdf">📄 Eindstand als PDF</button>
-          <button data-export="json">💾 Toernooibestand (JSON)</button>
-        </div>
-      </div>
-      <button class="btn ghost small" id="btnImport" title="Toernooi laden uit bestand">Importeer</button>
-      <button class="btn ghost small danger" id="btnReset" title="Alles wissen">Reset</button>
-      <input type="file" id="fileImport" accept="application/json,.json" hidden>
-    </div>
-  </header>
-
-  <main>
-    <section id="tab-config" class="tab"></section>
-    <section id="tab-results" class="tab"></section>
-    <section id="tab-standings" class="tab"></section>
-  </main>
-
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="js/cloud.js?v=15"></script>
-  <script src="js/importer.js?v=15"></script>
-  <script src="js/scheduler.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
+<main>
+  <h1>Apps</h1>
+  <a class="app" href="padel/"><span class="ico" aria-hidden="true">🎾</span><span><span class="t">Padeltoernooi</span><br><span class="d">Schema, uitslagen en stand</span></span></a>
+  <a class="app" href="camper/"><span class="ico" aria-hidden="true">🚐</span><span><span class="t">Camperroute 2027</span><br><span class="d">Route, campings en bezienswaardigheden</span></span></a>
+</main>
 </body>
 </html>
