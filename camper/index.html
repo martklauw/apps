@@ -653,9 +653,11 @@ else{
   const auth=firebase.auth(),rt=firebase.database();
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
   const fail=e=>{$('login-msg').textContent='Inloggen lukte niet'+(e&&e.code?' ('+e.code+')':'')+'. Probeer het opnieuw.'};
-  auth.getRedirectResult().catch(fail);
+  auth.getRedirectResult().catch(()=>{});
   $('loginbtn').onclick=()=>{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-    auth.signInWithPopup(pr).catch(e=>{if(e&&/popup|operation-not-supported|cancelled-popup/.test(e.code||''))return auth.signInWithRedirect(pr).catch(fail);if(e&&e.code!=='auth/popup-closed-by-user')fail(e)})};
+    /* Alleen popup: redirect werkt niet op iPhone (opslag van github.io en firebaseapp.com is gescheiden) */
+    auth.signInWithPopup(pr).catch(e=>{const c=(e&&e.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+      if(c==='auth/popup-blocked'){$('login-msg').textContent='Het inlogvenster werd geblokkeerd. Sta pop-ups toe voor deze site en tik nog een keer op Inloggen.';return}fail(e)})};
   $('logout').onclick=()=>auth.signOut();
   S.db={doc:p=>{const r=rt.ref('camper/'+p);return{set:d=>r.set(clean(d)),update:d=>r.update(clean(d)),delete:()=>r.remove()}}};
   let refs=[],tm=null;
